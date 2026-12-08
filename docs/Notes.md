@@ -215,8 +215,6 @@ A 16-bit address is split into two halves: **Low Byte** and **High Byte**.
 
      - The CPU goes to `$8000` and reads the value into the Accumulator (`A`).
 
-Addressing Mode: Indrirect Indexed
-
 **Addressing Mode: Indirect Index (`($nn), Y`)**
 
 **Mental Model:** Pointer offset / array indexing: `ptr[Y]` or `*(ptr + Y)`
@@ -271,4 +269,21 @@ Cycle Summary (6 Cycles):
 
 Expected Effect: Executes a jump to a subroutine (e.g., $7777), pushing the return address onto the stack before modifying PC to point to the target address.
 
+Why do I need a stack working correctly: When I jump around in code, I have the stack pointer, which will push the current program counter onto the stack, and then when I return from current subroutine, pop it off, so we can know where to go back to.
+
 **Note:** As a Little-Endian processor, the first byte read from memory for a 16-bit word is always the Least Significat Byte (LSB).
+
+# JSR,RTS,JMP
+
+JSR(Jump to subroutine) and RTS(Return from subroutine) are a matched pair, when I JSR, I then RTS(Pushing and Popping the stack, like the function call stack).
+
+JMP just jump to a new location, and I will stay there forever, without needing to access the stack.
+
+## RTS
+
+**Cycle Breakdown (6 Cycles)**:
+
+1. **Cycle 1**: Read the instruction.
+2. **Cycle 2 ~ 3**: Pop the value from stack.
+3. **Cycle 4**: Change the stack pointer.
+4. **Cycle 5~6**: Take the return address, and copy into program counter.

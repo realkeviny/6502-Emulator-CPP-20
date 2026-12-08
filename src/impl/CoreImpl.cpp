@@ -9,7 +9,7 @@ namespace MOS6502
 void CPU::Reset(Memory &Mbar)
 {
     PC = 0xFFFC;
-    SP = 0x0100;
+    SP = 0xFF;
     C = Z = I = D = B = V = N = 0;
     A = X = Y = 0;
     Mbar.init();
@@ -32,10 +32,6 @@ Word CPU::FetchWord(std::int32_t &NumofCycles, const Memory &Mbar)
     PC++;
     NumofCycles -= 2;
 
-    // Handle endianness
-    // Swap Bytes
-    // if(IS_BIG_ENDIAN)
-    // then SwapByteInWord(Data)
     return Data;
 }
 
@@ -54,10 +50,40 @@ Word CPU::ReadWord(std::int32_t &NumOfCycles, Word Address, const Memory &Mbar)
     return LSB | (HSB << 8);
 }
 
+// Write 1 byte to memory
 void CPU::WriteByte(Byte Value, std::int32_t &NumOfCycles, Word Address, Memory &Mbar)
 {
     Mbar[Address] = Value;
     NumOfCycles--;
+}
+
+// Write 2 bytes to memory
+void CPU::WriteWord(Word Value, std::int32_t &NumOfCycles, Word Address, Memory &Mbar)
+{
+    Mbar[Address] = Value & 0xFF;
+    Mbar[Address + 1] = (Value >> 8);
+    NumOfCycles -= 2;
+}
+
+// Promoting the Stack Pointer to a full 16-bit Address(1st page)
+Word CPU::SPToAddress() const
+{
+    return 0x100 | SP;
+}
+
+void CPU::PushPCToStack(std::int32_t &NumOfCycles, Memory &Mbar)
+{
+    // Push the Program Counter - 1 onto the stack.
+    WriteWord(PC - 1, NumOfCycles, SPToAddress() - 1, Mbar);
+    SP -= 2;
+}
+
+Word CPU::PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar)
+{
+    Word ExtractedValueFromStack{ReadWord(NumOfCycles, SPToAddress() + 1, Mbar)};
+    SP += 2;
+    NumOfCycles--;
+    return ExtractedValueFromStack;
 }
 
 void CPU::LoadRegisterStatusSet(Byte RegisterToSet)
@@ -105,6 +131,14 @@ Word CPU::AddrAbsX(std::int32_t &NumOfCycles, const Memory &Mbar)
     return AbsoluteAddressX;
 }
 
+Word CPU::AddrAbsX_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar)
+{
+    Word AbsoluteAddress{FetchWord(NumOfCycles, Mbar)};
+    Word AbsoluteAddressX = AbsoluteAddress + X;
+    NumOfCycles--;
+    return AbsoluteAddressX;
+}
+
 Word CPU::AddrAbsY(std::int32_t &NumOfCycles, const Memory &Mbar)
 {
     Word AbsoluteAddress{FetchWord(NumOfCycles, Mbar)};
@@ -113,6 +147,14 @@ Word CPU::AddrAbsY(std::int32_t &NumOfCycles, const Memory &Mbar)
     {
         NumOfCycles--;
     }
+    return AbsoluteAddressY;
+}
+
+Word CPU::AddrAbsY_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar)
+{
+    Word AbsoluteAddress{FetchWord(NumOfCycles, Mbar)};
+    Word AbsoluteAddressY = AbsoluteAddress + Y;
+    NumOfCycles--;
     return AbsoluteAddressY;
 }
 
@@ -134,6 +176,15 @@ Word CPU::AddrIndirectIndexedY(std::int32_t &NumOfCycles, const Memory &Mbar)
     {
         NumOfCycles--;
     }
+    return ActualAddressY;
+}
+
+Word CPU::AddrIndirectIndexedY_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar)
+{
+    Byte ZeroPageAddress{FetchByte(NumOfCycles, Mbar)};
+    Word ActualAddress{ReadWord(NumOfCycles, ZeroPageAddress, Mbar)};
+    Word ActualAddressY = ActualAddress + Y;
+    NumOfCycles--;
     return ActualAddressY;
 }
 
@@ -279,18 +330,14 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         break;
 
         case INST_STA_ABSX: {
-            Word Address{AddrAbsX(NumOfCycles, Mbar)};
+            Word Address{AddrAbsX_AlwaysExtra1(NumOfCycles, Mbar)};
             WriteByte(A, NumOfCycles, Address, Mbar);
-            // AddrAbsoulteX can consume an extra cycle on boundaries?
-            NumOfCycles--; // TODO: 2nd Try(sourcing the consumption of this cycle)
         }
         break;
 
         case INST_STA_ABSY: {
-            Word Address{AddrAbsY(NumOfCycles, Mbar)};
+            Word Address{AddrAbsY_AlwaysExtra1(NumOfCycles, Mbar)};
             WriteByte(A, NumOfCycles, Address, Mbar);
-            // AddrAbsoulteY can consume an extra cycle on boundaries?
-            NumOfCycles--; // TODO: 2nd Try(sourcing the consumption of this cycle)
         }
         break;
 
@@ -301,10 +348,8 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         break;
 
         case INST_STA_INDY: {
-            Word Address{AddrIndirectIndexedY(NumOfCycles, Mbar)};
+            Word Address{AddrIndirectIndexedY_AlwaysExtra1(NumOfCycles, Mbar)};
             WriteByte(A, NumOfCycles, Address, Mbar);
-            // IndirectIndexedY can consume an extra cycle on boundaries?
-            NumOfCycles--; // TODO: 2nd Try(sourcing the consumption of this cycle)
         }
         break;
 
@@ -346,17 +391,23 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
 
         case INST_JSR: {
             Word SubroutineAddress{FetchWord(NumOfCycles, Mbar)};
-            Mbar.WriteWord(PC - 1, SP, NumOfCycles);
-            SP += 2;
+            PushPCToStack(NumOfCycles, Mbar);
             PC = SubroutineAddress;
             NumOfCycles--;
+        }
+        break;
+
+        case INST_RTS: {
+            Word ReturnAddress{PopWordFromStack(NumOfCycles, Mbar)};
+            PC = ReturnAddress + 1;
+            NumOfCycles -= 2;
         }
         break;
 
         default:
             [[unlikely]]
             {
-                std::cout << "Unable to handle instruction: " << std::format("{:#04X}\n", Instruction);
+                std::println("Unable to handle instruction: {:#04X}", Instruction);
                 throw std::runtime_error(std::format("Illegal Instruction {:#04X} Detected!", Instruction));
             }
             break;

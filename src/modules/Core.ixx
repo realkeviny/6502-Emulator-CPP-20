@@ -12,7 +12,7 @@ struct CPU
 {
     // Program Counter & Stack Pointer
     Word PC;
-    Word SP;
+    Byte SP;
 
     Byte A; // Accumulator
     Byte X, Y;
@@ -34,7 +34,11 @@ struct CPU
     Word FetchWord(std::int32_t &NumofCycles, const Memory &Mbar);
     Byte ReadByte(std::int32_t &NumOfCycles, Word Address, const Memory &Mbar);
     Word ReadWord(std::int32_t &NumOfCycles, Word Address, const Memory &Mbar);
+    void WriteWord(Word Value, std::int32_t &NumOfCycles, Word Address, Memory &Mbar);
     void WriteByte(Byte Value, std::int32_t &NumOfCycles, Word Address, Memory &Mbar);
+    Word SPToAddress() const;
+    void PushPCToStack(std::int32_t &NumOfCycles, Memory &Mbar);
+    Word PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar);
 
     // LDA
     static constexpr Byte INST_LDA_IMM{0xA9};  // LDA Immediate Addressing Mode
@@ -79,7 +83,9 @@ struct CPU
     static constexpr Byte INST_STY_ZRPX{0x94}; // STY Zero Page Addressing Mode
     static constexpr Byte INST_STY_ABS{0x8C};  // STY Absolute Addressing Mode
 
+    // Jumps & Calls
     static constexpr Byte INST_JSR{0x20}; // JSR
+    static constexpr Byte INST_RTS{0x60}; // RTS
 
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)
@@ -129,12 +135,30 @@ struct CPU
     Word AddrAbsX(std::int32_t &NumOfCycles, const Memory &Mbar);
 
     /**
+     * @brief Addressing Mode: Absolute + X offset
+     * - Always takes an extra cycle for the X  page boundary
+     * @param NumOfCycles
+     * @param Mbar
+     * @return Word
+     */
+    Word AddrAbsX_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar);
+
+    /**
      * @brief Addressing Mode: Absolute + Y offset
      * @param NumOfCycles
      * @param Mbar
      * @return Word
      */
     Word AddrAbsY(std::int32_t &NumOfCycles, const Memory &Mbar);
+
+    /**
+     * @brief Addressing Mode: Absolute + Y offset
+     * - Always takes an extra cycle for the Y  page boundary
+     * @param NumOfCycles
+     * @param Mbar
+     * @return Word
+     */
+    Word AddrAbsY_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar);
 
     /**
      * @brief Addressing Mode: Indexed Indirect X
@@ -152,5 +176,14 @@ struct CPU
      * @return Word
      */
     Word AddrIndirectIndexedY(std::int32_t &NumOfCycles, const Memory &Mbar);
+
+    /**
+     * @brief Addressing Mode: Indirect Indexed Y
+     * - Always takes an extra cycle for the Y  page boundary
+     * @param NumOfCycles
+     * @param Mbar
+     * @return Word
+     */
+    Word AddrIndirectIndexedY_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar);
 };
 } // namespace MOS6502
