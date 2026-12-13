@@ -8,6 +8,23 @@ import :memory;
 
 export namespace MOS6502
 {
+// For completeness. to ensure that these status flags
+// actually match up with what the processor had. In case if I
+// want to emulate a program, and it happened to read the processor's status
+// register and pulling a bit out somewhere if it did happen to do that.
+// CPU Status Flags(Bit Fields)
+struct StatusFlags
+{
+    Byte C : 1; // Carry
+    Byte Z : 1; // Zero Flag
+    Byte I : 1; // Interrupt
+    Byte D : 1; // Decimal
+    Byte B : 1; // Break
+    Byte U : 1; // Unused/Reserved
+    Byte V : 1; // OverFlow
+    Byte N : 1; // Negative
+};
+
 struct CPU
 {
     // Program Counter & Stack Pointer
@@ -17,14 +34,13 @@ struct CPU
     Byte A; // Accumulator
     Byte X, Y;
 
-    // CPU Status Flag
-    Byte C : 1; // Carry
-    Byte Z : 1; // Zero Flag
-    Byte I : 1; // Interrupt
-    Byte D : 1; // Decimal
-    Byte B : 1; // Break
-    Byte V : 1; // OverFlow
-    Byte N : 1; // Negative
+    // A union of these bit fields with a single byte, which is the processor status
+    // (Sometimes I need to treat this processor as a byte,
+    // and sometimes I just want to access the bits).
+    union {
+        Byte CPS;         // Complete processor status
+        StatusFlags Flag; // Single Flag
+    };
 
     void Reset(Memory &Mbar);
     // Return the number of cycles that were used
@@ -84,8 +100,10 @@ struct CPU
     static constexpr Byte INST_STY_ABS{0x8C};  // STY Absolute Addressing Mode
 
     // Jumps & Calls
-    static constexpr Byte INST_JSR{0x20}; // JSR
-    static constexpr Byte INST_RTS{0x60}; // RTS
+    static constexpr Byte INST_JSR{0x20};     // JSR
+    static constexpr Byte INST_RTS{0x60};     // RTS
+    static constexpr Byte INST_JMP_ABS{0x4C}; // JMP Absolute Addressing Mode
+    static constexpr Byte INST_JMP_IND{0x6C}; // JMP Indirect Addressing Mode
 
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)
@@ -136,7 +154,7 @@ struct CPU
 
     /**
      * @brief Addressing Mode: Absolute + X offset
-     * - Always takes an extra cycle for the X  page boundary
+     * - Always takes an extra cycle for the X page boundary
      * @param NumOfCycles
      * @param Mbar
      * @return Word
@@ -153,7 +171,7 @@ struct CPU
 
     /**
      * @brief Addressing Mode: Absolute + Y offset
-     * - Always takes an extra cycle for the Y  page boundary
+     * - Always takes an extra cycle for the Y page boundary
      * @param NumOfCycles
      * @param Mbar
      * @return Word
@@ -179,7 +197,7 @@ struct CPU
 
     /**
      * @brief Addressing Mode: Indirect Indexed Y
-     * - Always takes an extra cycle for the Y  page boundary
+     * - Always takes an extra cycle for the Y page boundary
      * @param NumOfCycles
      * @param Mbar
      * @return Word

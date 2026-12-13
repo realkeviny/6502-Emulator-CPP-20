@@ -43,20 +43,39 @@ public:
         return *this;
     }
 
-    void VerifyStates(std::int32_t RequestedCycles, Byte ExpectedValue, std::int32_t ExpectedCycles)
+    void VerifyStates(std::int32_t RequestedCycles, std::int32_t ExpectedCycles)
     {
-
         std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
         REQUIRE(ActualCycles == ExpectedCycles);
 
-        REQUIRE(MyCPU.A == ExpectedValue);
-        REQUIRE(MyCPU.C == ModelCPU.C);
-        REQUIRE(MyCPU.B == ModelCPU.B);
-        REQUIRE(MyCPU.D == ModelCPU.D);
-        REQUIRE(MyCPU.I == ModelCPU.I);
-        REQUIRE(MyCPU.V == ModelCPU.V);
-        REQUIRE(MyCPU.Z == ModelCPU.Z);
-        REQUIRE(MyCPU.N == ModelCPU.N);
+        REQUIRE(MyCPU.A == ModelCPU.A);
+        REQUIRE(MyCPU.CPS == ModelCPU.CPS);
+        REQUIRE(MyCPU.SP == ModelCPU.SP);
+    }
+
+    void VerifyStates(std::int32_t RequestedCycles, Byte ExpectedValue, std::int32_t ExpectedCycles)
+    {
+        ModelCPU.A = ExpectedValue;
+        VerifyStates(RequestedCycles, ExpectedCycles);
+    }
+
+    template <bool ExpectedSPChanges = false>
+    void VerifyIdleStates(std::int32_t RequestedCycles, std::int32_t ExpectedCycles)
+    {
+        std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
+        REQUIRE(ActualCycles == ExpectedCycles);
+        REQUIRE(MyCPU.CPS == ModelCPU.CPS);
+        if constexpr (ExpectedSPChanges)
+            REQUIRE(MyCPU.SP != ModelCPU.SP);
+        else
+            REQUIRE(MyCPU.SP == ModelCPU.SP);
+    }
+
+    template <bool ExpectedSPChanges = false>
+    void VerifyIdleStates(std::int32_t RequestedCycles, Word ExpectedPCPosition, std::int32_t ExpectedCycles)
+    {
+        VerifyIdleStates<ExpectedSPChanges>(RequestedCycles, ExpectedCycles);
+        REQUIRE(MyCPU.PC == ExpectedPCPosition);
     }
 
     // Write a little program inline, that can jump to a place in memory, jump back, and execute 1 instruction
@@ -68,9 +87,56 @@ public:
             .Store(0x2233, CPU::INST_RTS)
             .VerifyStates(6 + 6 + 2, 0x49, 6 + 6 + 2);
     }
+
+    static void TestIfStatusFlagsRemainUnchangedforJSR(MOS6502::Byte OpcodeToTest)
+    {
+        M6502JumpAndCallTests{0xFF00}.LoadProgram({OpcodeToTest, 0x33, 0x22}).VerifyIdleStates<true>(6, 0x2233, 6);
+    }
+
+    static void TestIfStatusFlagsRemainUnchangedforRTS(MOS6502::Byte OpcodeToTest)
+    {
+        M6502JumpAndCallTests{0xFF00}
+            .LoadProgram({OpcodeToTest, 0x33, 0x22})
+            .Store(0x2233, CPU::INST_RTS)
+            .VerifyIdleStates(6 + 6, 0xFF03, 6 + 6);
+    }
+
+    static void TestJumpingToANewLocationInTheProgramAbsoluteMode(MOS6502::Byte OpcodeToTest)
+    {
+        M6502JumpAndCallTests{0xFF00}.LoadProgram({OpcodeToTest, 0x33, 0x22}).VerifyIdleStates(3, 0x2233, 3);
+    }
+
+    static void TestJumpingToANewLocationInTheProgramIndirectMode(MOS6502::Byte OpcodeToTest)
+    {
+        M6502JumpAndCallTests{0xFF00}
+            .LoadProgram({OpcodeToTest, 0x33, 0x22})
+            .Store(0x2233, 0x00)
+            .Store(0x2234, 0x65)
+            .VerifyIdleStates(5, 0x6500, 5);
+    }
 };
 
-TEST_CASE("CPU Jump to Subroutine and Jump Back Test", "[JMPSR]")
+TEST_CASE("CPU Jump to Subroutine and Jump Back Test", "[JSRTS]")
 {
     M6502JumpAndCallTests::TestJumpingToASubroutineAndBack(CPU::INST_JSR);
+}
+
+TEST_CASE("CPU Jump to Subroutine won't modify processor status", "[JSRIDLE]")
+{
+    M6502JumpAndCallTests::TestIfStatusFlagsRemainUnchangedforJSR(CPU::INST_JSR);
+}
+
+TEST_CASE("CPU Return from Subroutine won't modify processor status", "[RTSIDLE]")
+{
+    M6502JumpAndCallTests::TestIfStatusFlagsRemainUnchangedforRTS(CPU::INST_JSR);
+}
+
+TEST_CASE("CPU Can Jump in absolute mode to a New Location In The Program", "[JMPABS]")
+{
+    M6502JumpAndCallTests::TestJumpingToANewLocationInTheProgramAbsoluteMode(CPU::INST_JMP_ABS);
+}
+
+TEST_CASE("CPU Can Jump in indirect mode to a New Location In The Program", "[JMPIND]")
+{
+    M6502JumpAndCallTests::TestJumpingToANewLocationInTheProgramIndirectMode(CPU::INST_JMP_IND);
 }

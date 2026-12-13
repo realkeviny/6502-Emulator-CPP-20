@@ -44,8 +44,6 @@
 
 - A single byte containing individual flags set depending on instruction outcomes or hardware events (e.g., IRQ - Interrupt Request).
 
-![Processor Flags](F:\6502-Emulator-C-20\Processor Flags.png)
-
 # Mechanisms
 
 **Reset Mechanism**  The CPU requires a deterministic hardware mechanism to reset itself into a known valid state upon booting or hard reset.  
@@ -94,8 +92,6 @@ Fetch the next thing that is pointed to by the program counter.
 Take a byte of data, and put it into the accumulator.
 
 Flag Set: ZERO and NEGATIVE as appropriate.
-
-![LDA OpCode Table](F:\6502-Emulator-C-20\LDA OpCode Table.png)
 
 **Addressing Mode**: The mechanism used by an instruction to locate its operand in memory(Different ways to call an instruction).
 
@@ -241,11 +237,41 @@ A 16-bit address is split into two halves: **Low Byte** and **High Byte**.
 
 Load memory from accumulator.
 
-# Jump to Subroutine(JSR)
+Q: Why don't we need to worry about big endian here?
 
-![JSR opcode table](F:\6502-Emulator-C-20\JSR opcode table.png)
+```cpp
+Word CPU::FetchWord(std::int32_t &NumofCycles, const Memory &Mbar)
+{
+  Word Data{Mbar[PC]};
+  PC++;
+  Data |= (Mbar[PC] << 8);
+  PC++;
+  NumofCycles -= 2;
+  return Data;
+}
+```
 
-Pushes the return address minus one (PC - 1) onto the stack, then sets the program counter to the target memory address.
+Because of the way I write to "Data"—reading **one byte** at a time, shifting it into the right place, and incrementing `PC`—host endianness doesn't matter (bitwise shifts operate on numerical values, not raw memory layout).
+
+Handling big endian is needed if I take 2 bytes out of memory **as a chunk—I would then** have a word encoded in little endian, and then write it into a word on a big-endian host platform.
+
+# JSR,RTS,JMP
+
+JSR(Jump to subroutine) and RTS(Return from subroutine) are a matched pair, when I JSR, I then RTS(Pushing and Popping the stack, like the function call stack).
+
+## About Stack
+
+The 6502 supports 256 bytes stack, fixed memory location(0x0100~0x01FF), Page 1, which requires a special 8-bit register.
+
+## About Stack Pointer(Reference: [6502 Instructions](https://www.nesdev.org/obelisk-6502-guide/instructions.html))
+
+Pushing a byte on to the stack causes the value to be stored at the current free location (e.g. $0100,S) and then **the stack pointer is post decremented.**
+
+## Jump to Subroutine(JSR)
+
+No modification on the processor status flags.
+
+Pushes the return address(PC - 1) onto the stack, then sets the program counter to the target memory address.
 
 *Prerequisites:* A usable stack, a 16-bit address.
 
@@ -253,12 +279,19 @@ Pushes the return address minus one (PC - 1) onto the stack, then sets the progr
 
 Instructions using absolute address mode contain a full 16-bit address to identify the target location.
 
-**Implemantation:**
+**Steps:**
+
+1. Fetches the Word, which is the address that I want to go to.
+2. Pushes the return address onto the stack.
+3. Moves the program counter to my desired destination, and take another cycle for doing that.
+
+**Implementation:**
 
 1. Read a 16-bit address from memory using `FetchWord()`:   
-   -  Reads the low byte, then the high byte, updating PC along the way and decrementing execution cycles accordingly.
+   -   \- Reads the low byte **(LSB)**, then the high byte **(HSB)**, updating `PC` along the way and decrementing execution cycles accordingly.
 2. Calculate the return address as the current program counter minus one (`PC - 1`).
-3. Set the program counter to the subroutine address.
+3. Push the return address onto the stack **(HSB first, then LSB as `SP` decrements, leaving LSB at `SP + 1` and HSB at `SP + 2`)**.
+4. Set the program counter to the subroutine address(**Expect:** The program counter will be at the new address of the subroutine).
 
 Cycle Summary (6 Cycles): 
 
@@ -269,21 +302,93 @@ Cycle Summary (6 Cycles):
 
 Expected Effect: Executes a jump to a subroutine (e.g., $7777), pushing the return address onto the stack before modifying PC to point to the target address.
 
-Why do I need a stack working correctly: When I jump around in code, I have the stack pointer, which will push the current program counter onto the stack, and then when I return from current subroutine, pop it off, so we can know where to go back to.
+Why do I need a stack working correctly: When I jump around in code, I have the stack pointer, which will push the return address onto the stack, and then when I return from current subroutine, pop it off, so we can know where to go back to.
 
-**Note:** As a Little-Endian processor, the first byte read from memory for a 16-bit word is always the Least Significat Byte (LSB).
-
-# JSR,RTS,JMP
-
-JSR(Jump to subroutine) and RTS(Return from subroutine) are a matched pair, when I JSR, I then RTS(Pushing and Popping the stack, like the function call stack).
-
-JMP just jump to a new location, and I will stay there forever, without needing to access the stack.
+**Note:** As a Little-Endian processor, **the lower memory address always holds the Least Significant Byte (LSB) and the higher address holds the High Significant Byte (HSB)—both when reading instructions from memory and when storing return addresses on the stack.**
 
 ## RTS
+
+No modification on the processor status flags.
+
+Pulls the return address from the stack, "Implied" addressing mode. 6 Cycles.
+
+**Addressing Mode: Implied**
+
+Nothing further needed to do.
+
+**Implementation:**
+
+1. Read a word from the stack pointer + 1 which is in memory(Pulls the return address from the stack,**pulls LSB from `SP + 1` and HSB from `SP + 2` in Little-Endian order)**.
+2. Increment the stack pointer by 2.
+3. Copy the return address + 1 into PC(**Expect:** After return from subroutine, the program counter will be at the instruction afterwards).
 
 **Cycle Breakdown (6 Cycles)**:
 
 1. **Cycle 1**: Read the instruction.
 2. **Cycle 2 ~ 3**: Pop the value from stack.
 3. **Cycle 4**: Change the stack pointer.
-4. **Cycle 5~6**: Take the return address, and copy into program counter.
+4. **Cycle 5 ~ 6**: Take the return address, and copy into program counter.
+
+**Q: Why does the 6502 push `PC - 1` on `JSR` and add `+ 1` on `RTS`?**
+
+- **`JSR` pushes `PC - 1`:** `JSR` is a 3-byte instruction (e.g., at `$0600`, `$0601`, `$0602`, with the next instruction at `$0603`). Because of the order the 6502 reads bytes, when it saves the return address, it pushes `JSR`'s **last byte (`$0602`)** instead of the next instruction (`$0603`). 
+- **`RTS` adds `+ 1`:** When `RTS` pops `$0602` from the stack, it simply adds **`+ 1`** (`$0602 + 1 = $0603`) so `PC` lands on the actual next instruction.
+- Reference: [RTS Trick - NESdev Wiki](https://www.nesdev.org/wiki/RTS_Trick)
+- When you call a subroutine using JSR, two things happen:
+
+  - the address of the last byte of the JSR (that is, the next instruction minus 1) is pushed onto the stack
+  - the program counter jumps to the subroutine indicated.
+
+  When the program encounters an RTS instruction, this happens:
+
+  - an address is popped off the stack.
+  - the program counter jumps to this address + 1
+
+Note: When I have jumped to a subroutine, and then jumped back, the stack pointer shouldn't have changed(Because I pushed something onto the stack, and the I popped it off), so, the stack pointer should be exactly the same as the stack pointer afterwards.
+
+## JMP
+
+`JMP` just jumps to a new location, and execution stays there without needing to access the stack, so it doesn't require any stack space. Because it shouldn't push onto the stack, just setting the program counter.
+
+**Expectation:** 
+
+- **Cycles:** 3 cycles (Absolute Addressing Mode) / 5 cycles (Indirect Addressing Mode). 
+- **Flags & Stack:** No changes on processor status flags; the stack pointer won't be changed. 
+- **PC Behavior:** `PC` jumps directly to the target address (or the dereferenced target address in Indirect Mode, e.g., `0x6500`), rather than continuing to the instruction after `JMP`.
+
+### Absolute Mode:
+
+**Implementation:** 
+
+1. Read the target address. 
+2. Set the program counter (`PC`) to the address.
+
+**Cycle Breakdown (3 Cycles)**:
+
+1. **Cycle 1**: Read the instruction.
+2. **Cycle 2 ~ 3**: Read the address.
+
+### Indirect Mode:
+
+Contains a full 16-bit address that holds the pointer to another address.
+
+- **Abstraction:** The kernel actually has a jump table. Whenever a program calls a kernel method, it doesn't call the method directly—instead, it jumps to the jump table, which then jumps to the actual routine in the kernel. This way, if Commodore releases a new kernel version and moves those routines to different memory locations, existing programs won't break. That mechanism is essentially what a virtual function table (`vtable`) is in C++—just a table of pointers to functions. 
+
+- So, the kernel in the Commodore 64 and a C++ class are kind of the same thing: the kernel is like a whole class that even has virtual functions in it.
+
+**Implementation:**
+
+1. Read the initial 16-bit pointer address from memory using `AddrAbs()` (`Word Address = AddrAbs(...)`).
+2. Dereference that pointer with `ReadWord()` to fetch the actual target address stored there, overwriting `Address` with the result (`Address = ReadWord(...)` — just like resolving a function pointer in a vtable).
+3. Set `PC = Address` to jump to the actual target location.
+
+**Cycle Breakdown (5 Cycles)**:
+
+1. **Cycle 1**: Read the byte.
+2. **Cycle 2 ~ 3**: Read the address.
+3. **Cycle 4 ~ 5**: Read another address.
+
+> **NB (Reference: [6502 Reference](https://www.nesdev.org/obelisk-6502-guide/reference.html#JMP)):**
+> - **Page Boundary Bug:** An original 6502 does not correctly fetch the target address if the indirect vector falls on a page boundary (e.g., `$xxFF`, where `xx` is any value from `$00` to `$FF`). In this case, it fetches the LSB from `$xxFF` as expected, but takes the MSB from `$xx00`.
+> - **Compatibility:** This is fixed in some later chips like the 65SC02, so for compatibility, always ensure the indirect vector is not at the end of a page.
+> - **Emulator Note:** This depends on which 6502 variant I want to emulate—if I want to emulate the **6510** that was on the C64, an extra test may be needed.

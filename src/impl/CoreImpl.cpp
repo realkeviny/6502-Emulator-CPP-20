@@ -10,7 +10,7 @@ void CPU::Reset(Memory &Mbar)
 {
     PC = 0xFFFC;
     SP = 0xFF;
-    C = Z = I = D = B = V = N = 0;
+    Flag.C = Flag.Z = Flag.I = Flag.D = Flag.B = Flag.V = Flag.N = 0;
     A = X = Y = 0;
     Mbar.init();
 }
@@ -65,7 +65,7 @@ void CPU::WriteWord(Word Value, std::int32_t &NumOfCycles, Word Address, Memory 
     NumOfCycles -= 2;
 }
 
-// Promoting the Stack Pointer to a full 16-bit Address(1st page)
+// Promoting the Stack Pointer to a full 16-Bit Address(1st page)
 Word CPU::SPToAddress() const
 {
     return 0x100 | SP;
@@ -88,8 +88,8 @@ Word CPU::PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar)
 
 void CPU::LoadRegisterStatusSet(Byte RegisterToSet)
 {
-    Z = (RegisterToSet == 0);
-    N = (RegisterToSet & 0b10000000) >> 7;
+    Flag.Z = (RegisterToSet == 0);
+    Flag.N = (RegisterToSet & 0b10000000) >> 7;
 }
 
 Word CPU::AddrZeroPage(std::int32_t &NumOfCycles, const Memory &Mbar)
@@ -401,6 +401,20 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
             Word ReturnAddress{PopWordFromStack(NumOfCycles, Mbar)};
             PC = ReturnAddress + 1;
             NumOfCycles -= 2;
+        }
+        break;
+
+        case INST_JMP_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            PC = Address;
+        }
+        break;
+
+        case INST_JMP_IND: {
+            // How virtual function works : Pointed to a pointer which is what I had, and then set.
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            Address = ReadWord(NumOfCycles, Address, Mbar);
+            PC = Address;
         }
         break;
 

@@ -48,3 +48,10 @@ In C++20, partition names must be unique within a module. Since `Memory.ixx` alr
 # Notes
 
 When I try to get something to work, I write a bit of inline code, which would be loaded from disk.
+
+### `union` Memory Layout 
+
+* **Same memory, different views:** Every member starts at the **exact same address** and shares the **exact same bytes**. Changing one changes the others because they are literally the same piece of memory.
+* **Size = largest member:** Unlike a `struct` (which adds all members together), a `union` is only as big as its **biggest member**.
+* **Why it's useful (6502 example):** You can read/write a single byte as a whole (`CPS = 0`) OR flip one bit at a time (`Bit.Z = 1`). The compiler handles the bitmasks behind the scenes—zero extra memory or runtime cost.
+* **One catch:** Exact bit/byte order depends on your CPU and compiler (on x86/ARM with MSVC, Clang, and GCC, bit-fields pack from **Bit 0 to Bit 7**).
