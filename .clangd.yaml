@@ -1,0 +1,21 @@
+{
+    "CompileFlags": {
+        "Add": [
+            "-std=c++23",
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+            "-xc++-module"
+        ]
+    },
+    "Index": {
+        "Background": "Build"
+    },
+    "Completion": {
+        "AllScopes": true
+    },
+    "clangd.arguments": [
+        "--experimental-modules-support",
+        "--background-index"
+    ]
+}

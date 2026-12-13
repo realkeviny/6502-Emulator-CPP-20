@@ -10,14 +10,18 @@ CMakeUserPresets.json
 build/
 bin/
 out/
+Testing/
 [Dd]ebug/
 [Rr]elease/
 x64/
 x86/
 
-# C/C++ & MSVC Artifacts
+# C/C++, C++20 Modules & MSVC Artifacts
 *.o
 *.obj
+*.ifc
+*.pcm
+gcm.cache/
 *.exe
 *.pdb
 *.ilk
@@ -32,6 +36,15 @@ x86/
 *.opendb
 *.VC.db
 ipch/
+
+# Conan temporary scripts
+conanbuild*
+conanrun*
+deactivate_conan*
+
+# Doxygen generated docs (keep manual markdown in docs/)
+docs/html/
+docs/latex/
 
 # System
 Thumbs.db

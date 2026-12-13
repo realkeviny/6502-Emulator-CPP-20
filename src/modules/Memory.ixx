@@ -28,7 +28,5 @@ struct Memory
         // Assume the address is less than MAX_SIZE
         return Data[Address];
     }
-
-    void WriteWord(Word Value, std::uint32_t Address, std::int32_t &NumOfCycle);
 };
 } // namespace MOS6502

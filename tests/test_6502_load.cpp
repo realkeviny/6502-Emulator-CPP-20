@@ -1,5 +1,4 @@
 import cpu;
-import disassembler;
 import <optional>;
 #include "catch2/catch_test_macros.hpp"
 
@@ -113,14 +112,14 @@ public:
         REQUIRE(MyCPU.A == ES.A);
         REQUIRE(MyCPU.X == ES.X);
         REQUIRE(MyCPU.Y == ES.Y);
-        REQUIRE(MyCPU.Z == ES.Z);
-        REQUIRE(MyCPU.N == ES.N);
+        REQUIRE(MyCPU.Flag.Z == ES.Z);
+        REQUIRE(MyCPU.Flag.N == ES.N);
 
-        REQUIRE(MyCPU.C == ModelCPU.C);
-        REQUIRE(MyCPU.B == ModelCPU.B);
-        REQUIRE(MyCPU.D == ModelCPU.D);
-        REQUIRE(MyCPU.I == ModelCPU.I);
-        REQUIRE(MyCPU.V == ModelCPU.V);
+        REQUIRE(MyCPU.Flag.C == ModelCPU.Flag.C);
+        REQUIRE(MyCPU.Flag.B == ModelCPU.Flag.B);
+        REQUIRE(MyCPU.Flag.D == ModelCPU.Flag.D);
+        REQUIRE(MyCPU.Flag.I == ModelCPU.Flag.I);
+        REQUIRE(MyCPU.Flag.V == ModelCPU.Flag.V);
     }
 
     void VerifyCycleCountOnly(std::int32_t RequestedCycles, std::int32_t ExpectedCycles)
@@ -132,21 +131,21 @@ public:
     void VerifyLoadRegister(std::int32_t RequestedCycles, MOS6502::Byte MOS6502::CPU::*Register,
                             MOS6502::Byte ExpectedValue, std::int32_t ExpectedCycles)
     {
-        MyCPU.Z = (ExpectedValue == 0) ? 0 : 1;
-        MyCPU.N = ((ExpectedValue & 0b10000000) >> 7) ? 0 : 1;
+        MyCPU.Flag.Z = (ExpectedValue == 0) ? 0 : 1;
+        MyCPU.Flag.N = ((ExpectedValue & 0b10000000) >> 7) ? 0 : 1;
 
         std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
         REQUIRE(ActualCycles == ExpectedCycles);
 
         REQUIRE(MyCPU.*Register == ExpectedValue);
-        REQUIRE(MyCPU.Z == (ExpectedValue == 0));
-        REQUIRE(MyCPU.N == ((ExpectedValue & 0b10000000) >> 7));
+        REQUIRE(MyCPU.Flag.Z == (ExpectedValue == 0));
+        REQUIRE(MyCPU.Flag.N == ((ExpectedValue & 0b10000000) >> 7));
 
-        REQUIRE(MyCPU.C == ModelCPU.C);
-        REQUIRE(MyCPU.B == ModelCPU.B);
-        REQUIRE(MyCPU.D == ModelCPU.D);
-        REQUIRE(MyCPU.I == ModelCPU.I);
-        REQUIRE(MyCPU.V == ModelCPU.V);
+        REQUIRE(MyCPU.Flag.C == ModelCPU.Flag.C);
+        REQUIRE(MyCPU.Flag.B == ModelCPU.Flag.B);
+        REQUIRE(MyCPU.Flag.D == ModelCPU.Flag.D);
+        REQUIRE(MyCPU.Flag.I == ModelCPU.Flag.I);
+        REQUIRE(MyCPU.Flag.V == ModelCPU.Flag.V);
     }
 
     // Taking a pointer to a member variable on CPU, which should be a byte

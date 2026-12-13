@@ -1,5 +1,4 @@
 import cpu;
-import disassembler;
 import <optional>;
 #include "catch2/catch_test_macros.hpp"
 
@@ -54,13 +53,13 @@ public:
         REQUIRE(MyCPU.A == ModelCPU.A);
         REQUIRE(MyCPU.X == ModelCPU.X);
         REQUIRE(MyCPU.Y == ModelCPU.Y);
-        REQUIRE(MyCPU.C == ModelCPU.C);
-        REQUIRE(MyCPU.B == ModelCPU.B);
-        REQUIRE(MyCPU.D == ModelCPU.D);
-        REQUIRE(MyCPU.I == ModelCPU.I);
-        REQUIRE(MyCPU.V == ModelCPU.V);
-        REQUIRE(MyCPU.Z == ModelCPU.Z);
-        REQUIRE(MyCPU.N == ModelCPU.N);
+        REQUIRE(MyCPU.Flag.C == ModelCPU.Flag.C);
+        REQUIRE(MyCPU.Flag.B == ModelCPU.Flag.B);
+        REQUIRE(MyCPU.Flag.D == ModelCPU.Flag.D);
+        REQUIRE(MyCPU.Flag.I == ModelCPU.Flag.I);
+        REQUIRE(MyCPU.Flag.V == ModelCPU.Flag.V);
+        REQUIRE(MyCPU.Flag.Z == ModelCPU.Flag.Z);
+        REQUIRE(MyCPU.Flag.N == ModelCPU.Flag.N);
     }
 
     template <auto ValueRegister>

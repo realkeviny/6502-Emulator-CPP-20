@@ -8,23 +8,39 @@ import :memory;
 
 export namespace MOS6502
 {
-struct CPU
+// For completeness. to ensure that these status flags
+// actually match up with what the processor had. In case if I
+// want to emulate a program, and it happened to read the processor's status
+// register and pulling a bit out somewhere if it did happen to do that.
+// CPU Status Flags(Bit Fields)
+struct StatusFlags
 {
-    // Program Counter & Stack Pointer
-    Word PC;
-    Word SP;
-
-    Byte A; // Accumulator
-    Byte X, Y;
-
-    // CPU Status Flag
     Byte C : 1; // Carry
     Byte Z : 1; // Zero Flag
     Byte I : 1; // Interrupt
     Byte D : 1; // Decimal
     Byte B : 1; // Break
+    Byte U : 1; // Unused/Reserved
     Byte V : 1; // OverFlow
     Byte N : 1; // Negative
+};
+
+struct CPU
+{
+    // Program Counter & Stack Pointer
+    Word PC;
+    Byte SP;
+
+    Byte A; // Accumulator
+    Byte X, Y;
+
+    // A union of these bit fields with a single byte, which is the processor status
+    // (Sometimes I need to treat this processor as a byte,
+    // and sometimes I just want to access the bits).
+    union {
+        Byte CPS;         // Complete processor status
+        StatusFlags Flag; // Single Flag
+    };
 
     void Reset(Memory &Mbar);
     // Return the number of cycles that were used
@@ -34,7 +50,11 @@ struct CPU
     Word FetchWord(std::int32_t &NumofCycles, const Memory &Mbar);
     Byte ReadByte(std::int32_t &NumOfCycles, Word Address, const Memory &Mbar);
     Word ReadWord(std::int32_t &NumOfCycles, Word Address, const Memory &Mbar);
+    void WriteWord(Word Value, std::int32_t &NumOfCycles, Word Address, Memory &Mbar);
     void WriteByte(Byte Value, std::int32_t &NumOfCycles, Word Address, Memory &Mbar);
+    Word SPToAddress() const;
+    void PushPCToStack(std::int32_t &NumOfCycles, Memory &Mbar);
+    Word PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar);
 
     // LDA
     static constexpr Byte INST_LDA_IMM{0xA9};  // LDA Immediate Addressing Mode
@@ -79,7 +99,11 @@ struct CPU
     static constexpr Byte INST_STY_ZRPX{0x94}; // STY Zero Page Addressing Mode
     static constexpr Byte INST_STY_ABS{0x8C};  // STY Absolute Addressing Mode
 
-    static constexpr Byte INST_JSR{0x20}; // JSR
+    // Jumps & Calls
+    static constexpr Byte INST_JSR{0x20};     // JSR
+    static constexpr Byte INST_RTS{0x60};     // RTS
+    static constexpr Byte INST_JMP_ABS{0x4C}; // JMP Absolute Addressing Mode
+    static constexpr Byte INST_JMP_IND{0x6C}; // JMP Indirect Addressing Mode
 
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)
@@ -129,12 +153,30 @@ struct CPU
     Word AddrAbsX(std::int32_t &NumOfCycles, const Memory &Mbar);
 
     /**
+     * @brief Addressing Mode: Absolute + X offset
+     * - Always takes an extra cycle for the X page boundary
+     * @param NumOfCycles
+     * @param Mbar
+     * @return Word
+     */
+    Word AddrAbsX_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar);
+
+    /**
      * @brief Addressing Mode: Absolute + Y offset
      * @param NumOfCycles
      * @param Mbar
      * @return Word
      */
     Word AddrAbsY(std::int32_t &NumOfCycles, const Memory &Mbar);
+
+    /**
+     * @brief Addressing Mode: Absolute + Y offset
+     * - Always takes an extra cycle for the Y page boundary
+     * @param NumOfCycles
+     * @param Mbar
+     * @return Word
+     */
+    Word AddrAbsY_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar);
 
     /**
      * @brief Addressing Mode: Indexed Indirect X
@@ -152,5 +194,14 @@ struct CPU
      * @return Word
      */
     Word AddrIndirectIndexedY(std::int32_t &NumOfCycles, const Memory &Mbar);
+
+    /**
+     * @brief Addressing Mode: Indirect Indexed Y
+     * - Always takes an extra cycle for the Y page boundary
+     * @param NumOfCycles
+     * @param Mbar
+     * @return Word
+     */
+    Word AddrIndirectIndexedY_AlwaysExtra1(std::int32_t &NumOfCycles, const Memory &Mbar);
 };
 } // namespace MOS6502
