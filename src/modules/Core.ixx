@@ -55,6 +55,8 @@ struct CPU
     Word SPToAddress() const;
     void PushPCToStack(std::int32_t &NumOfCycles, Memory &Mbar);
     Word PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar);
+    void PushByteOntoStack(Byte Value, std::int32_t &NumOfCycles, Memory &Mbar);
+    Byte PopByteFromStack(std::int32_t &NumOfCycles, Memory &Mbar);
 
     // LDA
     static constexpr Byte INST_LDA_IMM{0xA9};  // LDA Immediate Addressing Mode
@@ -104,6 +106,14 @@ struct CPU
     static constexpr Byte INST_RTS{0x60};     // RTS
     static constexpr Byte INST_JMP_ABS{0x4C}; // JMP Absolute Addressing Mode
     static constexpr Byte INST_JMP_IND{0x6C}; // JMP Indirect Addressing Mode
+
+    // Stack Operations
+    static constexpr Byte INST_TSX{0xBA}; // TSX
+    static constexpr Byte INST_TXS{0x9A}; // TXS
+    static constexpr Byte INST_PHA{0x48}; // PHA
+    static constexpr Byte INST_PHP{0x08}; // PHP
+    static constexpr Byte INST_PLA{0x68}; // PLA
+    static constexpr Byte INST_PLP{0x28}; // PLP
 
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)

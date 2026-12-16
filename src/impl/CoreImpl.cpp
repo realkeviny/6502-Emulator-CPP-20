@@ -78,6 +78,24 @@ void CPU::PushPCToStack(std::int32_t &NumOfCycles, Memory &Mbar)
     SP -= 2;
 }
 
+void CPU::PushByteOntoStack(Byte Value, std::int32_t &NumOfCycles, Memory &Mbar)
+{
+    const Word SPAddressToWord{SPToAddress()};
+    Mbar[SPAddressToWord] = Value;
+    NumOfCycles--;
+    SP--;
+    NumOfCycles--;
+}
+
+Byte CPU::PopByteFromStack(std::int32_t &NumOfCycles, Memory &Mbar)
+{
+    SP++;
+    const Word SPAddressToWord{SPToAddress()};
+    Byte Value{Mbar[SPAddressToWord]};
+    NumOfCycles -= 3;
+    return Value;
+}
+
 Word CPU::PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar)
 {
     Word ExtractedValueFromStack{ReadWord(NumOfCycles, SPToAddress() + 1, Mbar)};
@@ -415,6 +433,40 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
             Word Address{AddrAbs(NumOfCycles, Mbar)};
             Address = ReadWord(NumOfCycles, Address, Mbar);
             PC = Address;
+        }
+        break;
+
+        case INST_TSX: {
+            X = SP;
+            NumOfCycles--;
+            LoadRegisterStatusSet(X);
+        }
+        break;
+
+        case INST_TXS: {
+            SP = X;
+            NumOfCycles--;
+        }
+        break;
+
+        case INST_PHA: {
+            PushByteOntoStack(A, NumOfCycles, Mbar);
+        }
+        break;
+
+        case INST_PHP: {
+            PushByteOntoStack(CPS, NumOfCycles, Mbar);
+        }
+        break;
+
+        case INST_PLA: {
+            A = PopByteFromStack(NumOfCycles, Mbar);
+            LoadRegisterStatusSet(A);
+        }
+        break;
+
+        case INST_PLP: {
+            CPS = PopByteFromStack(NumOfCycles, Mbar);
         }
         break;
 

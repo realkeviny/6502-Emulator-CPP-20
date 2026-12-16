@@ -2,8 +2,11 @@ include(Catch)
 
 if(ENABLE_TESTING)
     set(TEST_MAIN "unit_tests")
-    set(TEST_SOURCES "test_6502_load.cpp" "test_6502_store.cpp"
-                     "test_6502_jump&calls.cpp")
+    set(TEST_SOURCES
+        "test_6502_load.cpp"
+        "test_6502_store.cpp"
+        "test_6502_jump_and_calls.cpp"
+        "test_6502_stackops.cpp")
     set(TEST_INCLUDES "./")
 
     add_executable(${TEST_MAIN} ${TEST_SOURCES})

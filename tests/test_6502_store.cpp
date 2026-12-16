@@ -7,6 +7,48 @@ using MOS6502::CPU;
 using MOS6502::Memory;
 using MOS6502::Word;
 
+/**
+ * @class M6502StoreRegisterTests
+ * @brief Fluent test harness and static test suite for MOS 6502 memory store instructions (STA, STX, STY).
+ *
+ * @par Pattern 1: Parameterized Static Helper (Standard Addressing Modes)
+ * @code
+ * TEST_CASE("<INSTRUCTION_NAME> <SCENARIO_DESCRIPTION>", "[<TAG>]")
+ * {
+ *     // Invokes pre-packaged store instruction test suites across addressing modes;
+ *     // automatically validates cycles, written memory values, and untouched register/flag invariants.
+ *     M6502StoreRegisterTests::<TEST_HELPER_METHOD><[&CPU::<OFFSET_REGISTER>,] &CPU::<VALUE_REGISTER>>(
+ *         CPU::<OPCODE>
+ *     );
+ * }
+ * @endcode
+ *
+ * @par Pattern 2: Fluent Chaining Pattern (Custom & Boundary Scenarios)
+ * @code
+ * TEST_CASE("<INSTRUCTION_NAME> <SCENARIO_DESCRIPTION>", "[<TAG>]")
+ * {
+ *     M6502StoreRegisterTests{}
+ *         // 1. [Pre-Conditions] Configure source and index registers (optional)
+ *         //    Updates both MyCPU and baseline ModelCPU so register preservation can be verified.
+ *         [.SetRegister(&CPU::<REGISTER>, <INITIAL_VALUE>)]...
+ *
+ *         // 2. [Data Space] Pre-populate target memory cells or indirect vectors (optional)
+ *         //    Initializes destination addresses (e.g., to 0x00) or Zero Page pointer tables.
+ *         [.Store(<TARGET_ADDRESS>, <BYTE_VALUE>)]...
+ *
+ *         // 3. [Code Stream] Stream executable machine code into PC (starts at 0xFFFC)
+ *         //    Accepts arbitrary byte sequences: Opcode + Operands (1-2 bytes)
+ *         //    or contiguous multi-instruction blocks.
+ *         .LoadProgram({<OPCODE> [, <OPERAND_BYTES>...]})
+ *
+ *         // 4. [Execution & Invariants] Step cycles, assert memory mutation, and verify untouched state
+ *         //    Validates cycle count, target memory byte, and asserts A, X, Y,
+ *         //    and all status flags (C, B, D, I, V, Z, N) remain untouched.
+ *         .VerifyStates(<REQUESTED_CYCLES>, <TARGET_ADDRESS>, <EXPECTED_VALUE>, <EXPECTED_CYCLES>);
+ * }
+ * @endcode
+ */
+
 class M6502StoreRegisterTests
 {
     Memory bar;
