@@ -37,7 +37,7 @@ struct ExpectedState
  * {
  *     M6502LoadRegisterTests{}
  *         // 1. [Pre-Conditions] Configure initial CPU registers (optional)
- *         //    Accepts register member pointers, e.g., &CPU::X, &CPU::Y
+ *         //    Accepts register member pointers, e.g., &CPU::A, &CPU::X, &CPU::Y
  *         [.SetRegister(&CPU::<REGISTER>, <INITIAL_VALUE>)]...
  *
  *         // 2. [Data Space] Pre-populate target memory operands/pointers (optional)
@@ -63,6 +63,9 @@ struct ExpectedState
  *         //        .N = <EXPECTED_N>,
  *         //        .Cycles = <EXPECTED_CYCLES>
  *         //    });
+ *
+ *         //    Option C: Execution cycle count verification only
+ *         //    .VerifyCycleCountOnly(<REQUESTED_CYCLES>, <EXPECTED_CYCLES>);
  * }
  * @endcode
  */

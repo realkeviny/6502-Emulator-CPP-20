@@ -389,6 +389,57 @@ Contains a full 16-bit address that holds the pointer to another address.
 3. **Cycle 4 ~ 5**: Read another address.
 
 > **NB (Reference: [6502 Reference](https://www.nesdev.org/obelisk-6502-guide/reference.html#JMP)):**
+>
 > - **Page Boundary Bug:** An original 6502 does not correctly fetch the target address if the indirect vector falls on a page boundary (e.g., `$xxFF`, where `xx` is any value from `$00` to `$FF`). In this case, it fetches the LSB from `$xxFF` as expected, but takes the MSB from `$xx00`.
 > - **Compatibility:** This is fixed in some later chips like the 65SC02, so for compatibility, always ensure the indirect vector is not at the end of a page.
 > - **Emulator Note:** This depends on which 6502 variant I want to emulate—if I want to emulate the **6510** that was on the C64, an extra test may be needed.
+
+# Stack Operations
+
+## TSX, TXS(Implied)
+
+Transfer stack pointer to X, or from X to stack pointer.
+
+TSX: Copies the current contents of the stack register into the X register.
+
+Flags Set: Z N
+
+Implementation: X = SP
+
+**Cycle Breakdown (2 Cycles)**:
+
+1. **Cycle 1**: Read the Instruction.
+2. **Cycle 2:** Set the X register.
+
+TXS: Transfer the X register to the Stack pointer.
+
+No flags will be set.
+
+2 Cycles
+
+Implementation: 
+
+1. Copies the current X register into the stack register.
+2. Consume the Cycle.
+
+## PHA, PLA
+
+Push/Pull accumulator onto/from stack.
+
+PHA: Pushes a copy of the accumulator onto the stack.
+
+Expectation: The value of register A is now on the stack (Convert SP to an address via SPToAddress(); since pushing A moves SP down by 1, the pushed value sits at SPToAddress() + 1).
+
+**Cycle Breakdown (3 Cycles)**:
+
+1. **Cycle 1**: Read the Instruction.
+2. **Cycle 2:** Write the value into the memory.
+3. **Cycle 3:** Decrement the stack pointer. 
+
+## PHP, PLP
+
+Push/Pull complete processor status to/from stack.
+
+- PHP: Pushes CPS onto the stack (no flags affected).
+
+- PLP: Pulls a byte from the stack into CPS, directly restoring.

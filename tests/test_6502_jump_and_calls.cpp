@@ -6,6 +6,50 @@ using MOS6502::CPU;
 using MOS6502::Memory;
 using MOS6502::Word;
 
+/**
+ * @class M6502JumpAndCallTests
+ * @brief Fluent test harness and static test suite for MOS 6502 control-flow, stack, and jump instructions.
+ *
+ * @par Pattern 1: Parameterized Static Helper (Standard Jump & Subroutine Scenarios)
+ * @code
+ * TEST_CASE("<INSTRUCTION_NAME> <SCENARIO_DESCRIPTION>", "[<TAG>]")
+ * {
+ *     // Invokes pre-packaged control-flow test suites (JSR, RTS, JMP);
+ *     // automatically validates cycles, target PC, stack pointer behavior, and untouched CPS flags.
+ *     M6502JumpAndCallTests::<TEST_HELPER_METHOD>(CPU::<OPCODE>);
+ * }
+ * @endcode
+ *
+ * @par Pattern 2: Fluent Chaining Pattern (Custom Control-Flow & Jump-Table Scenarios)
+ * @code
+ * TEST_CASE("<INSTRUCTION_NAME> <SCENARIO_DESCRIPTION>", "[<TAG>]")
+ * {
+ *     M6502JumpAndCallTests{[<CUSTOM_START_PC>]} // Defaults to 0xFFFC if omitted
+ *         // 1. [Pre-Conditions] Configure initial CPU registers (optional)
+ *         //    Accepts register member pointers, e.g., &CPU::A, &CPU::X, &CPU::Y
+ *         [.SetRegister(&CPU::<REGISTER>, <INITIAL_VALUE>)]...
+ *
+ *         // 2. [Memory & Subroutines] Pre-populate target subroutines, indirect vectors, or data (optional)
+ *         //    e.g., placing CPU::INST_RTS at a subroutine entry or storing a 16-bit target pointer
+ *         [.Store(<TARGET_ADDRESS>, <BYTE_VALUE>)]...
+ *
+ *         // 3. [Code Stream] Stream executable machine code starting at PC
+ *         //    Accepts arbitrary byte sequences: Opcode + Operands (0-2 bytes)
+ *         //    or multi-instruction call-and-return blocks.
+ *         .LoadProgram({<OPCODE> [, <OPERAND_BYTES>...]})
+ *
+ *         // 4. [Execution & Invariants] Step cycles, assert control flow, and verify untouched state
+ *         //    Option A: Control-flow & idle state verification (validates cycles, untouched CPS flags,
+ *         //              stack pointer invariance or expected SP shift via template flag, and optional target PC)
+ *         .VerifyIdleStates<[<EXPECTED_SP_CHANGES>]>(<REQUESTED_CYCLES>, [<EXPECTED_PC>,] <EXPECTED_CYCLES>);
+ *
+ *         //    Option B: Post-return execution verification (validates cycles, untouched CPS & SP,
+ *         //              and accumulator A against baseline or an expected post-return value)
+ *         //    .VerifyStates(<REQUESTED_CYCLES>, [<EXPECTED_A>,] <EXPECTED_CYCLES>);
+ * }
+ * @endcode
+ */
+
 class M6502JumpAndCallTests
 {
     Memory bar;
