@@ -443,3 +443,35 @@ Push/Pull complete processor status to/from stack.
 - PHP: Pushes CPS onto the stack (no flags affected).
 
 - PLP: Pulls a byte from the stack into CPS, directly restoring.
+
+# Logical Operations
+
+AND, ORA, EOR work on A register only.
+
+# Bit Test
+
+This instructions is used to test if one or more bits are set in a target memory location. The mask pattern in A is ANDed with the value in memory to set or clear the zero flag, but the result is not kept(**The A register is not affected**). Bits 7 and 6 of the value from memory are copied into the N and V flags.
+
+Implementation:
+
+Don't OR like:
+
+```cpp
+CPS |= (MemoryValue & 0b11000000);
+```
+
+If the processor status already had a 1 inside that flag before, and this is supposed to be 0, then it will keep that 1.
+
+Don't use bitwise NOT (`~`) like:
+
+```cpp
+Flag.Z = ~(A & MemoryValue);
+```
+
+`~` flips every bit instead of checking for zero (and promotes `Byte` to `int`). For example, `~0xCC` becomes `0xFFFFFF33`—its lowest bit is `1` and the value is still non-zero, so `Flag.Z` gets set to `1` when it should be `0`.
+
+Use logical NOT (`!`) or `== 0` instead:
+
+```cpp
+Flag.Z = !(A & MemoryValue); // or ((A & MemoryValue) == 0)
+```

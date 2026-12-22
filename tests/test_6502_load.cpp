@@ -288,37 +288,37 @@ TEST_CASE("LDA Immediate Mode Affecting The Zero Flag", "[LDAIMAZF]")
     M6502LoadRegisterTests::TestLoadRegisterImmediateZeroFlag(CPU::INST_LDA_IMM, &CPU::A);
 }
 
-TEST_CASE("LDA Zero Page Mode", "[LDAZP]")
+TEST_CASE("LDA Zero Page Mode", "[LDAZRP]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPage(CPU::INST_LDA_ZRP, &CPU::A);
 }
 
-TEST_CASE("LDX Zero Page Mode", "[LDXZP]")
+TEST_CASE("LDX Zero Page Mode", "[LDXZRP]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPage(CPU::INST_LDX_ZRP, &CPU::X);
 }
 
-TEST_CASE("LDY Zero Page Mode", "[LDYZP]")
+TEST_CASE("LDY Zero Page Mode", "[LDYZRP]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPage(CPU::INST_LDY_ZRP, &CPU::Y);
 }
 
-TEST_CASE("LDA Zero Page X", "[LDAZPX]")
+TEST_CASE("LDA Zero Page X", "[LDAZRPX]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPageIndexed(&CPU::X, CPU::INST_LDA_ZRPX, &CPU::A);
 }
 
-TEST_CASE("LDX Zero Page Y", "[LDXZPY]")
+TEST_CASE("LDX Zero Page Y", "[LDXZRPY]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPageIndexed(&CPU::Y, CPU::INST_LDX_ZRPY, &CPU::X);
 }
 
-TEST_CASE("LDY Zero Page X", "[LDYZPX]")
+TEST_CASE("LDY Zero Page X", "[LDYZRPX]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPageIndexed(&CPU::X, CPU::INST_LDY_ZRPX, &CPU::Y);
 }
 
-TEST_CASE("LDA Zero Page X Wrapping Around", "[LDAZPXW]")
+TEST_CASE("LDA Zero Page X Wrapping Around", "[LDAZRPXW]")
 {
     M6502LoadRegisterTests::TestLoadRegisterZeroPageIndexedWrappingAround(&CPU::X, CPU::INST_LDA_ZRPX, &CPU::A);
 }
@@ -343,7 +343,7 @@ TEST_CASE("LDA Absolute X", "[LDAABSX]")
     M6502LoadRegisterTests::TestLoadRegisterAbsoluteIndexed(&CPU::X, CPU::INST_LDA_ABSX, &CPU::A);
 }
 
-TEST_CASE("LDA Absolute X Page Boundary Crossing", "[LDAABSXPC]")
+TEST_CASE("LDA Absolute X Page Boundary Crossing", "[LDAABSXPBC]")
 {
     M6502LoadRegisterTests::TestLoadRegisterAbsoluteIndexedPageBoundaryCrossing(&CPU::X, CPU::INST_LDA_ABSX, &CPU::A);
 }

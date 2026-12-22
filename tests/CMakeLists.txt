@@ -6,7 +6,8 @@ if(ENABLE_TESTING)
         "test_6502_load.cpp"
         "test_6502_store.cpp"
         "test_6502_jump_and_calls.cpp"
-        "test_6502_stackops.cpp")
+        "test_6502_stackops.cpp"
+        "test_6502_logicalops.cpp")
     set(TEST_INCLUDES "./")
 
     add_executable(${TEST_MAIN} ${TEST_SOURCES})

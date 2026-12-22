@@ -137,7 +137,7 @@ public:
         REQUIRE(MyCPU.CPS == ModelCPU.CPS);
     }
 
-    void VerifyPHFamilyStatus(std::int32_t RequestedCycles, Byte ExpectedValue, Byte ExpectedSP,
+    void VerifyPHFamilyStatus(std::int32_t RequestedCycles, MOS6502::Byte ExpectedValue, MOS6502::Byte ExpectedSP,
                               std::int32_t ExpectedCycles)
     {
         std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
@@ -147,7 +147,8 @@ public:
         REQUIRE(MyCPU.SP == ExpectedSP);
     }
 
-    void VerifyPLAStatus(std::int32_t RequestedCycles, Byte ExpectedValue, Byte ExpectedSP, std::int32_t ExpectedCycles)
+    void VerifyPLAStatus(std::int32_t RequestedCycles, MOS6502::Byte ExpectedValue, MOS6502::Byte ExpectedSP,
+                         std::int32_t ExpectedCycles)
     {
         std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
         REQUIRE(ActualCycles == ExpectedCycles);
@@ -155,7 +156,7 @@ public:
         REQUIRE(MyCPU.SP == ExpectedSP);
     }
 
-    void VerifyPLAZeroStatus(std::int32_t RequestedCycles, Byte ExpectedValue, Byte ExpectedSP,
+    void VerifyPLAZeroStatus(std::int32_t RequestedCycles, MOS6502::Byte ExpectedValue, MOS6502::Byte ExpectedSP,
                              std::int32_t ExpectedCycles)
     {
         VerifyPLAStatus(RequestedCycles, ExpectedValue, ExpectedSP, ExpectedCycles);
@@ -163,7 +164,7 @@ public:
         REQUIRE(MyCPU.Flag.N == false);
     }
 
-    void VerifyPLANegativeStatus(std::int32_t RequestedCycles, Byte ExpectedValue, Byte ExpectedSP,
+    void VerifyPLANegativeStatus(std::int32_t RequestedCycles, MOS6502::Byte ExpectedValue, MOS6502::Byte ExpectedSP,
                                  std::int32_t ExpectedCycles)
     {
         VerifyPLAStatus(RequestedCycles, ExpectedValue, ExpectedSP, ExpectedCycles);
@@ -171,7 +172,8 @@ public:
         REQUIRE(MyCPU.Flag.Z == false);
     }
 
-    void VerifyPLPStatus(std::int32_t RequestedCycles, Byte ExpectedValue, Byte ExpectedSP, std::int32_t ExpectedCycles)
+    void VerifyPLPStatus(std::int32_t RequestedCycles, MOS6502::Byte ExpectedValue, MOS6502::Byte ExpectedSP,
+                         std::int32_t ExpectedCycles)
     {
         std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
         REQUIRE(ActualCycles == ExpectedCycles);
