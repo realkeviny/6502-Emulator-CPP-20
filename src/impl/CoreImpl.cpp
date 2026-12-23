@@ -215,12 +215,180 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         LoadRegisterStatusSet(Register);
     };
 
+    // Do logical operations on the A Register using the value from the memory address.
+    auto LogicalOP = [&NumOfCycles, &Mbar, this](Word Address, auto Operation) noexcept {
+        A = Operation(A, ReadByte(NumOfCycles, Address, Mbar));
+        LoadRegisterStatusSet(A);
+    };
+
     const std::int32_t CyclesRequested(NumOfCycles);
     while (NumOfCycles > 0)
     {
         Byte Instruction{FetchByte(NumOfCycles, Mbar)};
         switch (Instruction)
         {
+        case INST_AND_IMM: {
+            A &= FetchByte(NumOfCycles, Mbar);
+            LoadRegisterStatusSet(A);
+        }
+        break;
+
+        case INST_EOR_IMM: {
+            A ^= FetchByte(NumOfCycles, Mbar);
+            LoadRegisterStatusSet(A);
+        }
+        break;
+
+        case INST_ORA_IMM: {
+            A |= FetchByte(NumOfCycles, Mbar);
+            LoadRegisterStatusSet(A);
+        }
+        break;
+
+        case INST_AND_ZRP: {
+            Word Address{AddrZeroPage(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_ZRP: {
+            Word Address{AddrZeroPage(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_ZRP: {
+            Word Address{AddrZeroPage(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_AND_ZRPX: {
+            Word Address{AddrZeroPageX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_ZRPX: {
+            Word Address{AddrZeroPageX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_ZRPX: {
+            Word Address{AddrZeroPageX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_AND_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_AND_ABSX: {
+            Word Address{AddrAbsX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_ABSX: {
+            Word Address{AddrAbsX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_ABSX: {
+            Word Address{AddrAbsX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_AND_ABSY: {
+            Word Address{AddrAbsY(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_ABSY: {
+            Word Address{AddrAbsY(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_ABSY: {
+            Word Address{AddrAbsY(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_AND_INDX: {
+            Word Address{AddrIndexedIndirectX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_INDX: {
+            Word Address{AddrIndexedIndirectX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_INDX: {
+            Word Address{AddrIndexedIndirectX(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_AND_INDY: {
+            Word Address{AddrIndirectIndexedY(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_and<>());
+        }
+        break;
+
+        case INST_EOR_INDY: {
+            Word Address{AddrIndirectIndexedY(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_xor<>());
+        }
+        break;
+
+        case INST_ORA_INDY: {
+            Word Address{AddrIndirectIndexedY(NumOfCycles, Mbar)};
+            LogicalOP(Address, std::bit_or<>());
+        }
+        break;
+
+        case INST_BIT_ZRP: {
+            Word Address{AddrZeroPage(NumOfCycles, Mbar)};
+            Byte MemoryValue{ReadByte(NumOfCycles, Address, Mbar)};
+            Flag.Z = !(A & MemoryValue);
+            Flag.N = ((MemoryValue & NegativeBM) != 0);
+            Flag.V = ((MemoryValue & OverflowBM) != 0);
+        }
+        break;
+
+        case INST_BIT_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            Byte MemoryValue{ReadByte(NumOfCycles, Address, Mbar)};
+            Flag.Z = !(A & MemoryValue);
+            Flag.N = ((MemoryValue & NegativeBM) != 0);
+            Flag.V = ((MemoryValue & OverflowBM) != 0);
+        }
+        break;
+
         case INST_LDA_IMM: {
             A = FetchByte(NumOfCycles, Mbar);
             LoadRegisterStatusSet(A);

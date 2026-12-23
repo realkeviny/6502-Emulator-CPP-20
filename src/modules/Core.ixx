@@ -42,6 +42,10 @@ struct CPU
         StatusFlags Flag; // Single Flag
     };
 
+    // Bit Masks for processor status
+    static constexpr Byte NegativeBM{0b10000000};
+    static constexpr Byte OverflowBM{0b01000000};
+
     void Reset(Memory &Mbar);
     // Return the number of cycles that were used
     std::int32_t Execute(std::int32_t NumOfCycles, Memory &Mbar);
@@ -114,6 +118,41 @@ struct CPU
     static constexpr Byte INST_PHP{0x08}; // PHP
     static constexpr Byte INST_PLA{0x68}; // PLA
     static constexpr Byte INST_PLP{0x28}; // PLP
+
+    // Logical Operations
+    // AND
+    static constexpr Byte INST_AND_IMM{0x29};  // AND Immediate Addressing Mode
+    static constexpr Byte INST_AND_ZRP{0x25};  // AND Zero Page Addressing Mode
+    static constexpr Byte INST_AND_ZRPX{0x35}; // AND Zero Page X Addressing Mode
+    static constexpr Byte INST_AND_ABS{0x2D};  // AND Absolute Addressing Mode
+    static constexpr Byte INST_AND_ABSX{0x3D}; // AND Absolute X Addressing Mode
+    static constexpr Byte INST_AND_ABSY{0x39}; // AND Absolute Y Addressing Mode
+    static constexpr Byte INST_AND_INDX{0x21}; // AND Indexed Indirect X Addressing Mode
+    static constexpr Byte INST_AND_INDY{0x31}; // AND Indirect Indexed Y Addressing Mode
+
+    // EOR
+    static constexpr Byte INST_EOR_IMM{0x49};  // EOR Immediate Addressing Mode
+    static constexpr Byte INST_EOR_ZRP{0x45};  // EOR Zero Page Addressing Mode
+    static constexpr Byte INST_EOR_ZRPX{0x55}; // EOR Zero Page X Addressing Mode
+    static constexpr Byte INST_EOR_ABS{0x4D};  // EOR Absolute Addressing Mode
+    static constexpr Byte INST_EOR_ABSX{0x5D}; // EOR Absolute X Addressing Mode
+    static constexpr Byte INST_EOR_ABSY{0x59}; // EOR Absolute Y Addressing Mode
+    static constexpr Byte INST_EOR_INDX{0x41}; // EOR Indexed Indirect X Addressing Mode
+    static constexpr Byte INST_EOR_INDY{0x51}; // EOR Indirect Indexed Y Addressing Mode
+
+    // ORA
+    static constexpr Byte INST_ORA_IMM{0x09};  // ORA Immediate Addressing Mode
+    static constexpr Byte INST_ORA_ZRP{0x05};  // ORA Zero Page Addressing Mode
+    static constexpr Byte INST_ORA_ZRPX{0x15}; // ORA Zero Page X Addressing Mode
+    static constexpr Byte INST_ORA_ABS{0x0D};  // ORA Absolute Addressing Mode
+    static constexpr Byte INST_ORA_ABSX{0x1D}; // ORA Absolute X Addressing Mode
+    static constexpr Byte INST_ORA_ABSY{0x19}; // ORA Absolute Y Addressing Mode
+    static constexpr Byte INST_ORA_INDX{0x01}; // ORA Indexed Indirect X Addressing Mode
+    static constexpr Byte INST_ORA_INDY{0x11}; // ORA Indirect Indexed Y Addressing Mode
+
+    // BIT
+    static constexpr Byte INST_BIT_ZRP{0x24}; // BIT Zero Page Addressing Mode
+    static constexpr Byte INST_BIT_ABS{0x2C}; // BIT Absolute Addressing Mode
 
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)

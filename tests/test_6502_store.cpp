@@ -86,7 +86,8 @@ public:
         return *this;
     }
 
-    void VerifyStates(std::int32_t RequestedCycles, Word Address, Byte Value, std::int32_t ExpectedCycles)
+    void VerifyStates(std::int32_t RequestedCycles, MOS6502::Word Address, MOS6502::Byte Value,
+                      std::int32_t ExpectedCycles)
     {
         std::int32_t ActualCycles{MyCPU.Execute(RequestedCycles, bar)};
         REQUIRE(ActualCycles == ExpectedCycles);
@@ -173,17 +174,17 @@ public:
     }
 };
 
-TEST_CASE("STA Zero Page Mode", "[STAZP]")
+TEST_CASE("STA Zero Page Mode", "[STAZRP]")
 {
     M6502StoreRegisterTests::TestStoreMemoryZeroPage<&CPU::A>(CPU::INST_STA_ZRP);
 }
 
-TEST_CASE("STX Zero Page Mode", "[STXZP]")
+TEST_CASE("STX Zero Page Mode", "[STXZRP]")
 {
     M6502StoreRegisterTests::TestStoreMemoryZeroPage<&CPU::X>(CPU::INST_STX_ZRP);
 }
 
-TEST_CASE("STY Zero Page Mode", "[STYZP]")
+TEST_CASE("STY Zero Page Mode", "[STYZRP]")
 {
     M6502StoreRegisterTests::TestStoreMemoryZeroPage<&CPU::Y>(CPU::INST_STY_ZRP);
 }
@@ -228,12 +229,12 @@ TEST_CASE("STA Absolute Y Mode", "[STAABSY]")
     M6502StoreRegisterTests::TestStoreMemoryAbsoluteOffset<&CPU::Y, &CPU::A>(CPU::INST_STA_ABSY);
 }
 
-TEST_CASE("STA Indexed Indirect X Mode", "[STAINDINDIX]")
+TEST_CASE("STA Indexed Indirect X Mode", "[STAINDX]")
 {
     M6502StoreRegisterTests::TestSTAIndexedIndirectX<&CPU::X, &CPU::A>(CPU::INST_STA_INDX);
 }
 
-TEST_CASE("STA Indirect Indexed Y Mode", "[STAINDIINDY]")
+TEST_CASE("STA Indirect Indexed Y Mode", "[STAINDY]")
 {
     M6502StoreRegisterTests::TestSTAIndirectIndexedY<&CPU::Y, &CPU::A>(CPU::INST_STA_INDY);
 }

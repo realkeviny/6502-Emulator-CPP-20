@@ -16,6 +16,7 @@ A modern C++ implementation of the MOS 6502 processor, designed with clean archi
   - **Store Family**: `STA`, `STX`, `STY` (verified across all supported addressing modes with flag preservation)
   - **Control Flow**: `JSR`, `RTS`, `JMP` (verified across Absolute, Indirect, and Implied modes with stack and status flag preservation)
   - **Stack Operations**: `TSX`, `TXS`, `PHA`, `PHP`, `PLA`, `PLP` (verified for register/stack transfers, stack pointer movement, and status flag behavior)
+  - Logical Operations: `AND`, `EOR`, `ORA`, `BIT `(verified across supported addressing modes, including Zero Page and Absolute BIT)
 - **Architecture & Testing**:
   - Union-backed Processor Status (`CPS`) representation and hardware stack operations (`$0100–$01FF`)
   - Doxygen-documented Catch2 fluent test harnesses (`Load`, `Store`, `Jump & Call`, and `Stack Operations` suites)
