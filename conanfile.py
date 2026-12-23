@@ -6,7 +6,7 @@ class CompressorRecipe(ConanFile):
     generators = "CMakeDeps"
 
     def requirements(self):
-        self.requires("catch2/3.16.0")
+        self.requires("catch2/3.16.1")
 
     def generate(self):
         tc = CMakeToolchain(self)

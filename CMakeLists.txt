@@ -26,7 +26,7 @@ if(USE_CPM)
     message(STATUS "Activate CPM")
     include(CPM)
     if(ENABLE_TESTING)
-        cpmaddpackage("gh:catchorg/Catch2#v3.16.0")
+        cpmaddpackage("gh:catchorg/Catch2#v3.16.1")
         list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
     endif()
 elseif(USE_CONAN)
@@ -44,7 +44,7 @@ else()
         FetchContent_Declare(
             Catch2
             GIT_REPOSITORY https://github.com/catchorg/Catch2
-            GIT_TAG v3.16.0
+            GIT_TAG v3.16.1
             GIT_SHALLOW TRUE)
         FetchContent_MakeAvailable(Catch2)
         list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
