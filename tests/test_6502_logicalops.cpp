@@ -530,17 +530,17 @@ public:
     static void TestBitZeroPageOnlyBit6()
     {
         M6502LogicalOperationTests{}
-            .LoadProgram({CPU::INST_BIT_ABS, 0x00, 0x80})
-            .Write(0x8000, 0b01000000)
-            .VerifyBitTest(4, 0b01000000, 4);
+            .LoadProgram({CPU::INST_BIT_ZRP, 0x42})
+            .Write(0x42, 0b01000000)
+            .VerifyBitTest(3, 0b01000000, 3);
     }
 
     static void TestBitZeroPageOnlyBit7()
     {
         M6502LogicalOperationTests{}
-            .LoadProgram({CPU::INST_BIT_ABS, 0x00, 0x80})
-            .Write(0x8000, 0b10000000)
-            .VerifyBitTest(4, 0b10000000, 4);
+            .LoadProgram({CPU::INST_BIT_ZRP, 0x42})
+            .Write(0x42, 0b10000000)
+            .VerifyBitTest(3, 0b10000000, 3);
     }
 
     static void TestBitAbsolute()
