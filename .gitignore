@@ -49,3 +49,6 @@ docs/latex/
 # System
 Thumbs.db
 .DS_Store
+
+# 6502 Generated Programs
+*.prg

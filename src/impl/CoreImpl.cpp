@@ -375,8 +375,8 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
             Word Address{AddrZeroPage(NumOfCycles, Mbar)};
             Byte MemoryValue{ReadByte(NumOfCycles, Address, Mbar)};
             Flag.Z = !(A & MemoryValue);
-            Flag.N = ((MemoryValue & NegativeBM) != 0);
-            Flag.V = ((MemoryValue & OverflowBM) != 0);
+            Flag.N = ((MemoryValue & NegativeBM) >> 7);
+            Flag.V = ((MemoryValue & OverflowBM) >> 6);
         }
         break;
 
@@ -384,8 +384,8 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
             Word Address{AddrAbs(NumOfCycles, Mbar)};
             Byte MemoryValue{ReadByte(NumOfCycles, Address, Mbar)};
             Flag.Z = !(A & MemoryValue);
-            Flag.N = ((MemoryValue & NegativeBM) != 0);
-            Flag.V = ((MemoryValue & OverflowBM) != 0);
+            Flag.N = ((MemoryValue & NegativeBM) >> 7);
+            Flag.V = ((MemoryValue & OverflowBM) >> 6);
         }
         break;
 
@@ -649,6 +649,27 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
     }
     const std::int32_t NumOfCyclesUsed(CyclesRequested - NumOfCycles);
     return NumOfCyclesUsed;
+}
+
+Word CPU::LoadProgram(std::span<MOS6502::Byte> Program, Memory &Mbar) const
+{
+    Word LoadAddress{};
+    if (!Program.empty() && Program.size() > 2)
+    {
+        size_t At{};
+        const Byte LSB{Program[At++]};
+        const Byte HSB{Program[At++]};
+        LoadAddress = static_cast<Word>(LSB | (HSB << 8));
+        Mbar.LoadCode(LoadAddress, Program.subspan(2));
+    }
+    return LoadAddress;
+}
+
+void CPU::PrintStatus() const
+{
+    std::println("A: {:02X} X: {:02X} Y: {:02X}", A, X, Y);
+    std::println("PC: {:04X} SP: {:04X}", PC, SP);
+    std::println("CPS: {:08b}", CPS);
 }
 
 } // namespace MOS6502

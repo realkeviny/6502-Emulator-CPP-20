@@ -46,6 +46,10 @@ struct CPU
     static constexpr Byte NegativeBM{0b10000000};
     static constexpr Byte OverflowBM{0b01000000};
 
+    // Return the address that the program was loaded into
+    Word LoadProgram(std::span<Byte> Program, Memory &) const;
+    void PrintStatus() const;
+
     void Reset(Memory &Mbar);
     // Return the number of cycles that were used
     std::int32_t Execute(std::int32_t NumOfCycles, Memory &Mbar);

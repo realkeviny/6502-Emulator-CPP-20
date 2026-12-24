@@ -13,6 +13,8 @@ enum class ECLogicalOperations
     OR
 };
 
+// Refer to asm/test_prog.ms
+static std::vector<Byte> Prog{0x00, 0x10, 0xA9, 0xFF, 0x85, 0x90, 0x8D, 0x00, 0x80, 0x49, 0xCC, 0x4C, 0x02, 0x10};
 class M6502LogicalOperationTests
 {
     Memory bar;
@@ -587,6 +589,39 @@ public:
             .Write(0x8000, 0b10000000)
             .VerifyBitTest(4, 0b10000000, 4);
     }
+
+    static void TestLoadingActualProgram001()
+    {
+        M6502LogicalOperationTests test;
+        test.MyCPU.LoadProgram(Prog, test.bar);
+
+        // Verify if the program is in memory correctly
+        REQUIRE(test.bar[0x0FFF] == 0x0);
+        REQUIRE(test.bar[0x1000] == 0xA9);
+        REQUIRE(test.bar[0x1001] == 0xFF);
+        REQUIRE(test.bar[0x1002] == 0x85);
+        //....
+        REQUIRE(test.bar[0x1009] == 0x4C);
+        REQUIRE(test.bar[0x100A] == 0x02);
+        REQUIRE(test.bar[0x100B] == 0x10);
+        REQUIRE(test.bar[0x100C] == 0x0); // End
+    }
+
+    static void TestExecutingActualProgram001()
+    {
+        M6502LogicalOperationTests test;
+
+        // After I have loaded the program in, the program counter needs to be set to the place that I want to start the
+        // execution
+        Word StartAddress{test.MyCPU.LoadProgram(Prog, test.bar)};
+        test.MyCPU.PC = StartAddress;
+
+        for (std::int32_t Clock{1000}; Clock > 0;)
+        {
+            Clock -= test.MyCPU.Execute(1, test.bar);
+            test.MyCPU.PrintStatus();
+        }
+    }
 };
 
 TEST_CASE("AND Immediate Mode", "[ANDIM]")
@@ -816,12 +851,22 @@ TEST_CASE("BIT Absolute Mode Resulting One for Bit 6 & 7", "[BITABSIV]")
     M6502LogicalOperationTests::TestBitAbsoluteInversed();
 }
 
-TEST_CASE("BIT Absolute Mode Only Bit 6", "[BITZRPO6]")
+TEST_CASE("BIT Absolute Mode Only Bit 6", "[BITABSO6]")
 {
     M6502LogicalOperationTests::TestBitAbsoluteOnlyBit6();
 }
 
-TEST_CASE("BIT Absolute Mode Only Bit 7", "[BITZRPO7]")
+TEST_CASE("BIT Absolute Mode Only Bit 7", "[BITABSO7]")
 {
     M6502LogicalOperationTests::TestBitAbsoluteOnlyBit7();
+}
+
+TEST_CASE("Load actual program 1 into correct area of memory", "[LAP1]")
+{
+    M6502LogicalOperationTests::TestLoadingActualProgram001();
+}
+
+TEST_CASE("Run actual program 1", "[RAP1]")
+{
+    M6502LogicalOperationTests::TestExecutingActualProgram001();
 }
