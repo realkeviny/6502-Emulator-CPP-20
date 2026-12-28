@@ -469,3 +469,19 @@ Flag.Z = !(A & MemoryValue); // or ((A & MemoryValue) == 0)
    ```
 
    Program loads at 4096.
+
+# Register Transfer
+
+## TAX, TXA
+
+### TAX
+
+Transfer the content of the A register(/accumulator) into X register.
+
+
+
+## TAY,TYA
+
+### TAY
+
+Transfer the content of the A register(/accumulator) into Y register.

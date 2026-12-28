@@ -148,6 +148,7 @@ public:
         REQUIRE(MyCPU.Flag.B == ModelCPU.Flag.B);
         REQUIRE(MyCPU.Flag.D == ModelCPU.Flag.D);
         REQUIRE(MyCPU.Flag.I == ModelCPU.Flag.I);
+        REQUIRE(MyCPU.Flag.U == ModelCPU.Flag.U);
         REQUIRE(MyCPU.Flag.V == ModelCPU.Flag.V);
     }
 

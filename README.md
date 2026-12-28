@@ -6,7 +6,7 @@ A modular MOS 6502 CPU emulator core built with modern C++20 modules and automat
 
 A modern C++ implementation of the MOS 6502 processor, designed with clean architectural boundaries and test-driven verification.
 
-**Status**: Work in progress.
+**Status**: Work in progres - **23 / 56** official instructions (~41%) and **71 / 151** official opcodes (~47%) implemented in the emulator core; disassembler table covers all **151** official opcodes.
 
 ## Current Progress
 
@@ -17,6 +17,12 @@ A modern C++ implementation of the MOS 6502 processor, designed with clean archi
   - **Control Flow**: `JSR`, `RTS`, `JMP` (verified across Absolute, Indirect, and Implied modes with stack and status flag preservation)
   - **Stack Operations**: `TSX`, `TXS`, `PHA`, `PHP`, `PLA`, `PLP` (verified for register/stack transfers, stack pointer movement, and status flag behavior)
   - **Logical Operations**: `AND`, `EOR`, `ORA`, `BIT` (verified across supported addressing modes, including Zero Page and Absolute BIT)
+  - **Register Transfers**: `TAX`, `TAY`, `TXA`, `TYA` (verified for register writes, `N`/`Z` flag updates, and unrelated flag preservation)
+- **Disassembler (`disassembler` module)**:  
+  - Table-driven, linear-sweep decoder covering all **151 official MOS 6502 opcodes** across all **13 official addressing modes** (adds `Accumulator` and `Relative` branch target resolution)  
+  - `consteval`-initialized `OPCODE_TABLE` with mode-derived instruction lengths and compile-time `static_assert` integrity check  
+  - Safe decoding interface using `std::span<const std::uint8_t>`, `std::expected<Result, Errors>` (`BufferTooShort`, `UnknownOpcode`), and `std::format`
+
 - **Architecture & Testing**:
   - Union-backed Processor Status (`CPS`) representation and hardware stack operations (`$0100–$01FF`)
   - Doxygen-documented Catch2 fluent test harnesses (`Load`, `Store`, `Jump & Call`, `Stack Operations`, and `Logical Operations` suites)

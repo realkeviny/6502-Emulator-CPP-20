@@ -43,8 +43,9 @@ struct CPU
     };
 
     // Bit Masks for processor status
-    static constexpr Byte NegativeBM{0b10000000};
-    static constexpr Byte OverflowBM{0b01000000};
+    static constexpr Byte NegativeBM{0b1000'0000};
+    static constexpr Byte OverflowBM{0b0100'0000};
+    static constexpr Byte ZeroBM{0b0000'0010};
 
     // Return the address that the program was loaded into
     Word LoadProgram(std::span<Byte> Program, Memory &) const;
@@ -157,6 +158,12 @@ struct CPU
     // BIT
     static constexpr Byte INST_BIT_ZRP{0x24}; // BIT Zero Page Addressing Mode
     static constexpr Byte INST_BIT_ABS{0x2C}; // BIT Absolute Addressing Mode
+
+    // Register Tranferring
+    static constexpr Byte INST_TAX{0xAA}; // TAX
+    static constexpr Byte INST_TAY{0xA8}; // TAY
+    static constexpr Byte INST_TXA{0x8A}; // TXA
+    static constexpr Byte INST_TYA{0x98}; // TYA
 
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)

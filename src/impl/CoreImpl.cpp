@@ -638,6 +638,34 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         }
         break;
 
+        case INST_TAX: {
+            X = A;
+            NumOfCycles--;
+            LoadRegisterStatusSet(X);
+        }
+        break;
+
+        case INST_TAY: {
+            Y = A;
+            NumOfCycles--;
+            LoadRegisterStatusSet(Y);
+        }
+        break;
+
+        case INST_TXA: {
+            A = X;
+            NumOfCycles--;
+            LoadRegisterStatusSet(A);
+        }
+        break;
+
+        case INST_TYA: {
+            A = Y;
+            NumOfCycles--;
+            LoadRegisterStatusSet(A);
+        }
+        break;
+
         default:
             [[unlikely]]
             {
