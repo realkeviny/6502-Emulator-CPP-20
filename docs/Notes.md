@@ -445,9 +445,11 @@ Flag.Z = !(A & MemoryValue); // or ((A & MemoryValue) == 0)
 
 ---
 
+---
+
 # How 6502(C64 as example) program is produced
 
-1. **C64 `.prg` format:** `[2-byte(/A Word) load address (little-endian)]` + `[machine code]`
+1. **C64 `.prg` format:** `[2-byte (a Word) load address (little-endian)]` + `[machine code]`
 
    The leading 2 bytes tell the loader where in memory to load the rest of the file—that's the entire format.
 
@@ -455,20 +457,24 @@ Flag.Z = !(A & MemoryValue); // or ((A & MemoryValue) == 0)
    * = $1000
    ```
 
-   - **`*`** — where the first part of the program goes.
-   - **`$1000`** — the **load address** in hex (sets where you want the program to live in memory). It becomes the first 2 bytes of the `.prg` file in little-endian: `00 10`.
+   - **`*`** — Where the first part of the program goes.
+   - **`$1000`** — The **load address** in hex (sets where you want the program to live in memory). It becomes the first 2 bytes of the `.prg` file in little-endian: `00 10`.
 
 2. **Commands**
 
-   `#`— Immediate Addressing Mode
+   - **`#`** — **Immediate Addressing Mode**
 
-   e.g. Loads an 8-bit hex value straight into the A register(Least Significant Byte stored first)
+     e.g. Loads an 8-bit hex value straight into the `A` register (Least Significant Byte stored first).
 
-   ```asm
-   lda #$FF
-   ```
+     ```asm
+     lda #$FF
+     ```
 
-   Program loads at 4096.
+     Program loads at `4096`.
+
+   - **`$xx`** — **Zero Page Mode** (2 bytes: opcode + 1-byte address in `$0000–$00FF`). - **`$xxxx` / `label`** — **Absolute Mode** (3 bytes: opcode + 2-byte address in **little-endian**, LSB first).
+
+---
 
 # Register Transfer
 
@@ -476,12 +482,148 @@ Flag.Z = !(A & MemoryValue); // or ((A & MemoryValue) == 0)
 
 ### TAX
 
-Transfer the content of the A register(/accumulator) into X register.
+Transfer the content of the `A` register (accumulator) into the `X` register.
 
-
-
-## TAY,TYA
+## TAY, TYA
 
 ### TAY
 
-Transfer the content of the A register(/accumulator) into Y register.
+Transfer the content of the `A` register (accumulator) into the `Y` register.
+
+---
+
+# Increment & Decrement Instructions
+
+## INX
+
+Increment X Register (Add 1 to the `X` register).
+
+**Cycle Breakdown (2 Cycles):**
+
+1. **Cycle 1:** Take the `X` register and increment it.
+2. **Cycle 2:** Set the status from the `X` register.
+
+## INY
+
+Increment Y Register (Add 1 to the `Y` register).
+
+**Cycle Breakdown (2 Cycles):**
+
+1. **Cycle 1:** Take the `Y` register and increment it.
+2. **Cycle 2:** Set the status from the `Y` register.
+
+## DEX
+
+Decrement X Register (Subtract 1 from the `X` register).
+
+**Cycle Breakdown (2 Cycles):**
+
+1. **Cycle 1:** Take the `X` register and decrement it.
+2. **Cycle 2:** Set the status from the `X` register.
+
+## DEY
+
+Decrement Y Register (Subtract 1 from the `Y` register).
+
+**Cycle Breakdown (2 Cycles):**
+
+1. **Cycle 1:** Take the `Y` register and decrement it.
+2. **Cycle 2:** Set the status from the `Y` register.
+
+## INC / DEC
+
+Increment/Decrement a memory location.
+
+### DEC (Decrement Memory)
+
+Subtracts one from the value held at a specified memory location, assuming that this is done without affecting the existing registers, and puts the calculated value back into the memory location.
+
+**Implementation (Zero Page Addressing Mode):**
+
+1. Get the Zero Page address.
+2. Read a byte from the address.
+3. Decrement the value (assume it takes a cycle for the CPU, for it is a math operation).
+4. Write back to where it was.
+5. Set the relevant flags.
+
+**Implementation (Zero Page X Addressing Mode):**
+
+1. Get the Zero Page address.
+2. Add the `X` register to the address (extra cycle for wrap around).
+3. Read a byte from the address.
+4. Decrement the value (assume it takes a cycle for the CPU, for it is a math operation).
+5. Write back to where it was.
+6. Set the relevant flags.
+
+**Implementation (Absolute Addressing Mode):**
+
+1. Get the Absolute address.
+2. Read a byte from the address.
+3. Decrement the value (assume it takes a cycle for the CPU, for it is a math operation).
+4. Write back to where it was.
+5. Set the relevant flags.
+
+**Implementation (Absolute X Addressing Mode):**
+
+1. Get the Absolute address.
+2. Add the `X` register to the address (extra cycle for wrap around).
+3. Read a byte from the address.
+4. Decrement the value (assume it takes a cycle for the CPU, for it is a math operation).
+5. Write back to where it was.
+6. Set the relevant flags.
+
+**Cycle Breakdown (7 Cycles):**
+
+- 1 cycle: Read the instruction.
+- 2 cycles: Fetch the word.
+- 1 cycle: Read the address.
+- 1 cycle: Read the byte.
+- 1 cycle: Write the byte.
+- 1 cycle: Decrement the value.
+
+### INC (Increment Memory)
+
+Adds one to the value held at a specified memory location, assuming that this is done without affecting the existing registers, and puts the calculated value back into the memory location.
+
+**Implementation (Zero Page Addressing Mode):**
+
+1. Get the Zero Page address.
+2. Read a byte from the address.
+3. Increment the value (assume it takes a cycle for the CPU, for it is a math operation).
+4. Write back to where it was.
+5. Set the relevant flags.
+
+**Implementation (Zero Page X Addressing Mode):**
+
+1. Get the Zero Page address.
+2. Add the `X` register to the address (extra cycle for wrap around).
+3. Read a byte from the address.
+4. Increment the value (assume it takes a cycle for the CPU, for it is a math operation).
+5. Write back to where it was.
+6. Set the relevant flags.
+
+**Implementation (Absolute Addressing Mode):**
+
+1. Get the Absolute address.
+2. Read a byte from the address.
+3. Increment the value (assume it takes a cycle for the CPU, for it is a math operation).
+4. Write back to where it was.
+5. Set the relevant flags.
+
+**Implementation (Absolute X Addressing Mode):**
+
+1. Get the Absolute address.
+2. Add the `X` register to the address (extra cycle for wrap around).
+3. Read a byte from the address.
+4. Increment the value (assume it takes a cycle for the CPU, for it is a math operation).
+5. Write back to where it was.
+6. Set the relevant flags.
+
+**Cycle Breakdown (7 Cycles):**
+
+- 1 cycle: Read the instruction.
+- 2 cycles: Fetch the word.
+- 1 cycle: Read the address.
+- 1 cycle: Read the byte.
+- 1 cycle: Write the byte.
+- 1 cycle: Increment the value.

@@ -1,9 +1,10 @@
 * = $1000
 
-lda #$FF ; Load the accumulator with FF
+lda #00 ; Load the accumulator with 00
+sta $42 ; Store the A register at some zero page address
 
 start
-sta $90  ; Store the accumulator at 90 in the zero page
-sta $8000 ; Store the accumulator at 8000 in memory
-eor #$CC ; Exclusive OR the A register with CC
+inc $42
+ldx $42
+inx
 jmp start ; Go back and store again 

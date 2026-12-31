@@ -13,7 +13,17 @@ enum class ECLogicalOperations
     OR
 };
 
-// Refer to asm/test_prog.ms
+/*
+    * = $1000
+
+    lda #$FF ; Load the accumulator with FF
+
+    start
+    sta $90  ; Store the accumulator at 90 in the zero page
+    sta $8000 ; Store the accumulator at 8000 in memory
+    eor #$CC ; Exclusive OR the A register with CC
+    jmp start ; Go back and store again
+*/
 static std::vector<Byte> Prog{0x00, 0x10, 0xA9, 0xFF, 0x85, 0x90, 0x8D, 0x00, 0x80, 0x49, 0xCC, 0x4C, 0x02, 0x10};
 class M6502LogicalOperationTests
 {
@@ -619,7 +629,7 @@ public:
         for (std::int32_t Clock{1000}; Clock > 0;)
         {
             Clock -= test.MyCPU.Execute(1, test.bar);
-            test.MyCPU.PrintStatus();
+            // test.MyCPU.PrintStatus();
         }
     }
 };

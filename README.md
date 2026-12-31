@@ -18,6 +18,7 @@ A modern C++ implementation of the MOS 6502 processor, designed with clean archi
   - **Stack Operations**: `TSX`, `TXS`, `PHA`, `PHP`, `PLA`, `PLP` (verified for register/stack transfers, stack pointer movement, and status flag behavior)
   - **Logical Operations**: `AND`, `EOR`, `ORA`, `BIT` (verified across supported addressing modes, including Zero Page and Absolute BIT)
   - **Register Transfers**: `TAX`, `TAY`, `TXA`, `TYA` (verified for register writes, `N`/`Z` flag updates, and unrelated flag preservation)
+  - **Increment / Decrement**: `INC`, `DEC`, `INX`, `INY`, `DEX`, `DEY` (verified across supported addressing modes with `N`/`Z` flag updates and unrelated flag preservation)
 - **Disassembler (`disassembler` module)**:  
   - Table-driven, linear-sweep decoder covering all **151 official MOS 6502 opcodes** across all **13 official addressing modes** (adds `Accumulator` and `Relative` branch target resolution)  
   - `consteval`-initialized `OPCODE_TABLE` with mode-derived instruction lengths and compile-time `static_assert` integrity check  
@@ -25,7 +26,7 @@ A modern C++ implementation of the MOS 6502 processor, designed with clean archi
 
 - **Architecture & Testing**:
   - Union-backed Processor Status (`CPS`) representation and hardware stack operations (`$0100–$01FF`)
-  - Doxygen-documented Catch2 fluent test harnesses (`Load`, `Store`, `Jump & Call`, `Stack Operations`, and `Logical Operations` suites)
+  - Doxygen-documented Catch2 fluent test harnesses (`Load`, `Store`, `Jump & Call`, `Stack Operations`, `Logical Operations`, and `Increment & Decrement` suites)
 
 ## Build
 

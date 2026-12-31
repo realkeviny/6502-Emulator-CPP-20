@@ -8,7 +8,8 @@ if(ENABLE_TESTING)
         "test_6502_jump_and_calls.cpp"
         "test_6502_stackops.cpp"
         "test_6502_logicalops.cpp"
-        "test_6502_registertransfer.cpp")
+        "test_6502_registertransfer.cpp"
+        "test_6502_incrdecr.cpp")
     set(TEST_INCLUDES "./")
 
     add_executable(${TEST_MAIN} ${TEST_SOURCES})
