@@ -165,11 +165,25 @@ struct CPU
     static constexpr Byte INST_TXA{0x8A}; // TXA
     static constexpr Byte INST_TYA{0x98}; // TYA
 
+    // Increment & Decrement
+    static constexpr Byte INST_INX{0xE8};      // INX
+    static constexpr Byte INST_DEX{0xCA};      // DEX
+    static constexpr Byte INST_INY{0xC8};      // INY
+    static constexpr Byte INST_DEY{0x88};      // DEY
+    static constexpr Byte INST_DEC_ZRP{0xC6};  // DEC Zero Page Addressing Mode
+    static constexpr Byte INST_DEC_ZRPX{0xD6}; // DEC Zero Page X Addressing Mode
+    static constexpr Byte INST_DEC_ABS{0xCE};  // DEC Absolute Addressing Mode
+    static constexpr Byte INST_DEC_ABSX{0xDE}; // DEC Absolute X Addressing Mode
+    static constexpr Byte INST_INC_ZRP{0xE6};  // INC Zero Page Addressing Mode
+    static constexpr Byte INST_INC_ZRPX{0xF6}; // INC Zero Page X Addressing Mode
+    static constexpr Byte INST_INC_ABS{0xEE};  // INC Absolute Addressing Mode
+    static constexpr Byte INST_INC_ABSX{0xFE}; // INC Absolute X Addressing Mode
+
     /**
      * @brief Set the correct Processor Status After a Load Register Instruction(LDA, LDX, LDY)
      * @param RegisterToSet The value of register A, X, or Y.
      */
-    void LoadRegisterStatusSet(MOS6502::Byte RegisterToSet);
+    void SetZeroAndNegativeFlags(MOS6502::Byte RegisterToSet);
 
     /**
      * @brief Addressing Mode: Zero Page

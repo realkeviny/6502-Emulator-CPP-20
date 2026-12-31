@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.28)
 
 project(
     6502-C++20
-    VERSION 0.6.2
+    VERSION 0.6.3
     LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)

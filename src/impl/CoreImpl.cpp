@@ -104,7 +104,7 @@ Word CPU::PopWordFromStack(std::int32_t &NumOfCycles, Memory &Mbar)
     return ExtractedValueFromStack;
 }
 
-void CPU::LoadRegisterStatusSet(Byte RegisterToSet)
+void CPU::SetZeroAndNegativeFlags(Byte RegisterToSet)
 {
     Flag.Z = (RegisterToSet == 0);
     Flag.N = (RegisterToSet & 0b10000000) >> 7;
@@ -212,13 +212,13 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
     // Load a Register using the value from the memory address.
     auto LoadRegister = [&NumOfCycles, &Mbar, this](Word Address, std::same_as<Byte> auto &Register) noexcept {
         Register = ReadByte(NumOfCycles, Address, Mbar);
-        LoadRegisterStatusSet(Register);
+        SetZeroAndNegativeFlags(Register);
     };
 
     // Do logical operations on the A Register using the value from the memory address.
     auto LogicalOP = [&NumOfCycles, &Mbar, this](Word Address, auto Operation) noexcept {
         A = Operation(A, ReadByte(NumOfCycles, Address, Mbar));
-        LoadRegisterStatusSet(A);
+        SetZeroAndNegativeFlags(A);
     };
 
     const std::int32_t CyclesRequested(NumOfCycles);
@@ -229,19 +229,19 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         {
         case INST_AND_IMM: {
             A &= FetchByte(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
         }
         break;
 
         case INST_EOR_IMM: {
             A ^= FetchByte(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
         }
         break;
 
         case INST_ORA_IMM: {
             A |= FetchByte(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
         }
         break;
 
@@ -391,19 +391,19 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
 
         case INST_LDA_IMM: {
             A = FetchByte(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
         }
         break;
 
         case INST_LDX_IMM: {
             X = FetchByte(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(X);
+            SetZeroAndNegativeFlags(X);
         }
         break;
 
         case INST_LDY_IMM: {
             Y = FetchByte(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(Y);
+            SetZeroAndNegativeFlags(Y);
         }
         break;
 
@@ -607,7 +607,7 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         case INST_TSX: {
             X = SP;
             NumOfCycles--;
-            LoadRegisterStatusSet(X);
+            SetZeroAndNegativeFlags(X);
         }
         break;
 
@@ -629,7 +629,7 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
 
         case INST_PLA: {
             A = PopByteFromStack(NumOfCycles, Mbar);
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
         }
         break;
 
@@ -641,28 +641,136 @@ std::int32_t CPU::Execute(std::int32_t NumOfCycles, Memory &Mbar)
         case INST_TAX: {
             X = A;
             NumOfCycles--;
-            LoadRegisterStatusSet(X);
+            SetZeroAndNegativeFlags(X);
         }
         break;
 
         case INST_TAY: {
             Y = A;
             NumOfCycles--;
-            LoadRegisterStatusSet(Y);
+            SetZeroAndNegativeFlags(Y);
         }
         break;
 
         case INST_TXA: {
             A = X;
             NumOfCycles--;
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
         }
         break;
 
         case INST_TYA: {
             A = Y;
             NumOfCycles--;
-            LoadRegisterStatusSet(A);
+            SetZeroAndNegativeFlags(A);
+        }
+        break;
+
+        case INST_INX: {
+            X++;
+            NumOfCycles--;
+            SetZeroAndNegativeFlags(X);
+        }
+        break;
+
+        case INST_INY: {
+            Y++;
+            NumOfCycles--;
+            SetZeroAndNegativeFlags(Y);
+        }
+        break;
+
+        case INST_DEY: {
+            Y--;
+            NumOfCycles--;
+            SetZeroAndNegativeFlags(Y);
+        }
+        break;
+
+        case INST_DEX: {
+            X--;
+            NumOfCycles--;
+            SetZeroAndNegativeFlags(X);
+        }
+        break;
+
+        case INST_DEC_ZRP: {
+            Word Address{AddrZeroPage(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value--;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_DEC_ZRPX: {
+            Word Address{AddrZeroPageX(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value--;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_DEC_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value--;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_DEC_ABSX: {
+            Word Address{AddrAbsX_AlwaysExtra1(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value--;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_INC_ZRP: {
+            Word Address{AddrZeroPage(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value++;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_INC_ZRPX: {
+            Word Address{AddrZeroPageX(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value++;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_INC_ABS: {
+            Word Address{AddrAbs(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value++;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
+        }
+        break;
+
+        case INST_INC_ABSX: {
+            Word Address{AddrAbsX_AlwaysExtra1(NumOfCycles, Mbar)};
+            Byte Value{ReadByte(NumOfCycles, Address, Mbar)};
+            Value++;
+            NumOfCycles--;
+            WriteByte(Value, NumOfCycles, Address, Mbar);
+            SetZeroAndNegativeFlags(Value);
         }
         break;
 
